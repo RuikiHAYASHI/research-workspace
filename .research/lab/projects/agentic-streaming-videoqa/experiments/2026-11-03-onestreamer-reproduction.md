@@ -114,6 +114,11 @@ GPUS=0,1,2,3 repro/run.sh <bench> full   # 全問（run-id: repro-full）。止�
   - ベンチごとに、再現の値と論文の値、サブタスクごとの正答率、選択肢ごとの予測と正解の割合、具体例（サブタスクごとに正解 2・不正解 2、入力区間の画像 8 枚と最大 30 秒の動画、AI の考察）を載せる
   - 生成: `repro/report/build_report.py`、例の固定: `repro/report/selection.json`、考察: `repro/report/notes.json`（AI が画像を見て書いたもの。未検証）
   - 林の指示（11/03 03:xx）: トークン節約のため、更新はベンチが1つ終わるごとに行う。うまくいった例・いかなかった例を複数残す
+- 再現レポート（2026-11-11 版、ベンチごとのページ。林の依頼）: https://claude.ai/artifact/K8NCV7VGqogijKbUPBNDqx
+  - 一覧（index.html）から、ベンチごとのページ（`<ベンチ>.html`）が開く。各ページに、そのベンチでやっていること・使う制御トークン（公式コードのプロンプトで確認）・入力と採点・代表の 2 問（ベンチの性格が分かるサブタスクを 2 つ手で選び、正解 1・不正解 1 を優先）・サブタスクごとの結果と例
+  - OVO-Bench・OVBench の推論が終わったので、作り直した注釈での結果と例を入れた。OVO-Bench の EPM の代表は、11/11 の分析で読んだ ovo-0004
+  - 生成: ブランチ `repro/table1` の `repro/report/build_report_pages.py`。出力は研究ワークスペースの `artifacts/onestreamer-report/`（media は git の追跡外）
+  - 11/04 版（上の URL）は統合せずにそのまま残した。ベンチの詳しい説明（林がまだ理解していない部分）は、林と相談してから入れる
 - 論文解説スライド（Slides の Artifact、74 枚、Appendix A〜F と公式コードとの対応を含む）: https://claude.ai/artifact/71xwDrvZMduRQkKHxxvakv
   - 別のエージェントが作成。表の多いスライドは文字がはみ出している可能性あり（描画は未確認）
 - 推論ガイド（ローカルの HTML、2026-11-06 林の依頼）: `artifacts/onestreamer-inference/index.html`（研究ワークスペースの直下。動画・画像の `media/` は git の追跡外）
