@@ -1,9 +1,9 @@
 ---
 project: agentic-streaming-videoqa
 status: active
-summary: OneStreamer-4Bを公式コードで再現。ODV-Bench 71.36（論文71.3）、OVO-Timing F1 42.9（41.6）、StreamingBench Real-Time 86.28（86.9）、OVO-Bench 72.10（72.1）、OVBench 66.6（66.8）。OVO-BenchのEPMで記憶が効かない理由を分析中。
+summary: OneStreamer-4Bを公式コードで再現（OVO-Bench 72.10・StreamingBench RT 86.28 など論文とほぼ一致）。直近の画像1枚でOVO 62.9・SB 78.9が取れ、記録の効果は回数・順序だけ。証拠が離れたベンチ（RIVERなど）で記録だけ・1枚の条件を測るか、方向転換するかを11/13に相談。
 created: 2026-09-10
-last_updated: 2026-11-11
+last_updated: 2026-11-12
 ---
 
 # エージェント型オンラインストリーミングVideoQAの研究
@@ -148,3 +148,4 @@ Workbenchは本人だけが必要時に利用するローカル開発用UIであ
 | 2026-11-02 | Streamingモデル116本の精度比較表を作成。OneStreamer-4Bを公式コードで再現することに決め、計画を作成。139でデータセットのダウンロードから始める。 |
 | 2026-11-03 | OneStreamer の再現用の非公開リポジトリを用意し（公式338e5fe、`repro/table1` でパスの設定だけ変更）、139でデータセットのダウンロードを開始。GPU 0〜3 で評価を始め、ODV-Bench は 71.36（論文 71.3）、OVO-Timing は平均 F1 42.9（論文 41.6）。11/03 林の方針で、judge（API、費用見積もり約 $4.4）より先に、未公開の注釈 3 つ（OVO-Bench・StreamingBench・OVBench New AVA）を元の公開注釈から作り直して回す（条件の違いと再現性の下がり方は実行ログ §8）。報告ページと論文解説スライドを作成（[実行ログ](experiments/2026-11-03-onestreamer-reproduction.md)）。 |
 | 2026-11-04 | StreamingBench Real-Time を作り直した注釈で回し、86.28（論文 86.9）。途中で注釈の時刻の書き間違いと壊れた配布動画（sample_332）で 2 回止まり、直して 3 回に分けて回した推論を合わせて採点した。林の依頼で GPU 2・3 を空け、以降は GPU 0・1 で OVO-Bench（Backward → Real-Time → Forward）を実行中。MTG は林の体調不良で 11/06（金）に移った（[実行ログ](experiments/2026-11-03-onestreamer-reproduction.md)）。 |
+| 2026-11-12 | 直近の画像を1枚（質問の時刻）にした追加実験: OVO-Bench 記録＋1枚 65.64・1枚だけ 62.90、StreamingBench 80.56・78.92。記録は直近15秒の画像の代わりにならず（EPM 62.6→52.2）、効くのは回数・順序だけ。StreamingBench は証拠の区間の95%が質問の時刻で終わる。証拠が離れていて距離が分かるstreamingベンチを調査（RIVER Retro-Memory・EgoLifeQA・S-EMBER）。厳しい条件でOneStreamerを改良するか方向転換するかを11/13に話し合う（[分析メモ §9](experiments/2026-11-11-onestreamer-ovobench-ovbench-results-and-failures.md)、[ベンチ調査](papers/2026-11-12-distant-evidence-streaming-benchmarks.md)、[話し合いの材料](../../../secretary/notes/brainstorm/2026-11-12-onestreamer-strict-condition-options.md)）。 |
