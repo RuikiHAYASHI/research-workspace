@@ -5,7 +5,7 @@ type: meeting-materials
 topic: OneStreamer を動かして分かったことと、今後の方向の相談
 status: draft
 target_meeting: 2026-11-13
-notion_url: null
+notion_url: https://app.notion.com/p/41677f89f3cd8192bf5ad2734a9efb1e
 notion_export: null
 tags: [meeting-materials, research, onestreamer, ovo-bench, streamingbench, direction]
 ---
