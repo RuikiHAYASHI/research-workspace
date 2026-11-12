@@ -53,7 +53,7 @@ tags: [onestreamer, proactivevideoqa, omnimmi, ovo-timing, vispeak, scoring]
 | **MD**（Multi-turn Dependency Reasoning） | 前の答えを使う連続質問（「##ANSWER## の最初の手順は？」の ##ANSWER## に、**モデル自身の前の答え**を入れる） | 同上 | 同上（全部の回が yes で正解）。前の答えを間違えると、次の質問もずれる |
 | **AP**（Action Prediction） | 「次の手順の指示を出して」。候補の動作のリスト（vocabulary）が付く | 動画の最後の時点で 1 回、文章で答える | LLM が yes/no |
 | **SI**（Speaker Identification） | 「Topnotch へようこそと言ったのは誰？」 | 質問の時刻に 1 回、文章で答える | LLM が yes/no |
-| **PA**（Proactive Alerting） | 最初に「黒いコートの女性が馬の手入れをしたら知らせて」 | 1fps で状態。最初の `</Response>` を出したら終わり（ASR なし） | **LLM なし**。最初の応答の時刻が、正解の区間（例: 124〜150 秒）に入っていれば正解 |
+| **PA**（Proactive Alerting） | 最初に「黒いコートの女性が馬の手入れをしたら知らせて」 | 1fps で状態。動画の最後まで回し、`</Response>` はすべて記録する（ASR なし）。採点に使うのは最初の 1 つ（2026-11-13 訂正。最初の版は「最初の `</Response>` で終わり」と書いていたが、`pa.py` は打ち切らない） | **LLM なし**。最初の応答の時刻が、正解の区間（例: 124〜150 秒）に入っていれば正解 |
 
 - [コード] LLM の採点は「意味が合っているか」を yes/no と 0〜5 点で返させる。表に使うのは yes/no の正解率だけ
 - [AI] PA は中身を見ず、最初の通知の時刻だけを見る。早すぎても遅すぎても 0
