@@ -844,3 +844,22 @@ AI の確認: 「映像が公開されていない」は正確ではない。注
 - [実験] 記録づくりの出力（OVO-Bench 3,035 問・StreamingBench 500 本ぶんのキャプションのファイル）にも `</Response>` はない。出るのは `</Silence>`・`</Observe>`・`</Summary>` だけ（例: ovo-0704 は 750・282・23 個）。記録づくりの指示文は「動画全体についての質問が来たときだけ `</Response> Overall Summary:` を使う」と書くが、評価ではその質問を送らない
 - 図の対応: `03-a-record-then-answer` には `</Response>` はない。`01-overview` の `</Response>` は B（待ち受けて答える）の側だけ。`02-control-tokens` の `</Response>` は論文のデモの切り出しと凡例で、図の中に「評価の回答では制御トークンを使わない」と注記してある
 - 結論: **A では、記録づくりでも回答でも `</Response>` は出ていない。** `</Response>` を使うのは B（ProactiveVideoQA・OmniMMI PA・OVO-Timing・ViSpeak）と、論文のデモ
+
+### 7.43 8 つのベンチは、学習データのどの族の動き方に当たるか（2026-11-13、林の依頼）
+
+**林の依頼**: 推論の説明の文に、表1 の 8 ベンチが「記録づくり・Proactive QA・Interaction・その他」のどれかを足したい。
+
+**AI の確認**
+- [論文] 論文は、評価のベンチを学習データの族（表5・表6）に対応させていない（§7.14 と同じ）。下の分類は、公式の評価コードの指示文（どの制御トークンを使わせるか）と、答える回数から AI が当てはめたもの
+- [コード] 指示文の出どころ（`run_script/recipes.py` の `model_kwargs`）: ProactiveVideoQA・ViSpeak は共通の `shared/inference_fast.py` の `SYSTEM`（Silence・Standby・Response）。OVO-Timing は `ovo_timing.py` の `_streaming_system_prompt`（Silence・Standby・Response。1 つの出来事の質問は 1 回だけ、「何回」と手順の質問は新しく起きるたびに 1 回ずつ答える）。OmniMMI PA は `pa_prompt.txt`（Silence・Response だけ、1 回だけ知らせる）
+
+| ベンチ | 動き方 | 近い族 |
+|---|---|---|
+| OVO-Bench・StreamingBench | 記録づくり（Silence・Observe・Summary）→ 質問の時刻に選択肢の記号で 1 回答える | 記録づくり ＋ 回答は普通の QA の形 |
+| ViSpeak | Standby あり、最初の Response で打ち切る | Proactive QA |
+| OmniMMI PA | Standby なし、1 回だけ知らせる | Proactive QA（使うトークンの組は Interaction と同じ） |
+| ProactiveVideoQA | Standby あり、答えが変わるたびに何回も答える | 指示文は Proactive QA、答え方は Interaction |
+| OVO-Timing | Standby あり。CRR は 1 回、REC・SSR は新しく起きるたびに答える | CRR は Proactive QA、REC・SSR は Interaction |
+| OVBench・ODV-Bench・OmniMMI の SG・AP・MD・SI | 制御トークンなし、まとめた映像で 1 回答える | 普通の QA（Perception & Memory QA） |
+
+- [コード] 記録づくりで 32 秒より古い自分の記録が見えないことも確認した: `caption_video.py` の `step` が、映像と返事の組を `history[-max_rounds:]`（4fps・128 枚なら 32 回分）に切り詰める
