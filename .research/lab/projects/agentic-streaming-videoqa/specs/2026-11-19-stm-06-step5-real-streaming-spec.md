@@ -25,7 +25,7 @@ tags: [spec, experiment, streaming, latency, gpu]
 
 ## Microsteps
 
-- [ ] 5.1 仮想の時計の処理（stm/memory/streaming.py）と test
+- [x] 5.1 仮想の時計の処理（stm/memory/streaming.py）と test
 - [ ] 5.2 50 本で回す（experiments/real_streaming.py）
 - [ ] 5.3 集計と記録
 

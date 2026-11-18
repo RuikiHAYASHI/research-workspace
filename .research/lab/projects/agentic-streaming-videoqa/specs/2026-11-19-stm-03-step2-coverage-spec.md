@@ -2,7 +2,7 @@
 date: 2026-11-19
 project: agentic-streaming-videoqa
 topic: Step 2 実験 1 証拠の離れ具合（カバー率）
-status: approved
+status: implemented
 tags: [spec, analysis, streamingbench, coverage]
 ---
 
@@ -34,9 +34,9 @@ tags: [spec, analysis, streamingbench, coverage]
 
 ## Microsteps
 
-- [ ] 2.1 問題ごとの表を作る（analysis/coverage_table.py）
-- [ ] 2.2 グラフとまとめ（analysis/coverage_plots.py）
-- [ ] 2.3 結果を research-workspace の experiments/ に書く
+- [x] 2.1 問題ごとの表を作る（analysis/coverage_table.py）
+- [x] 2.2 グラフとまとめ（analysis/coverage_plots.py）
+- [x] 2.3 結果を research-workspace の experiments/ に書く
 
 ## 成功条件
 

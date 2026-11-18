@@ -33,8 +33,8 @@ tags: [spec, experiment, evidence, qwen3-vl-8b, gpu]
 
 ## Microsteps
 
-- [ ] 4.1 段 1 のスクリプトと指示文
-- [ ] 4.2 段 2 のスクリプトと指示文
+- [x] 4.1 段 1 のスクリプトと指示文
+- [x] 4.2 段 2 のスクリプトと指示文
 - [ ] 4.3 100 問を回してビューアに表示
 - [ ] 4.4 全問を回して集計し、research-workspace に記録
 

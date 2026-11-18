@@ -2,7 +2,7 @@
 date: 2026-11-19
 project: agentic-streaming-videoqa
 topic: Step 1 証拠の区間を見て確かめるビューア
-status: approved
+status: implemented
 tags: [spec, viewer, streamingbench]
 ---
 
@@ -29,9 +29,9 @@ StreamingBench の各問題で、動画・質問の時刻 t・`time` の区間�
 
 ## Microsteps
 
-- [ ] 1.1 サーバー（API と動画の Range 配信）
-- [ ] 1.2 画面（一覧・動画・タイムライン・記録・記入欄）
-- [ ] 1.3 確認用 30 問の選び方と README の使い方
+- [x] 1.1 サーバー（API と動画の Range 配信）
+- [x] 1.2 画面（一覧・動画・タイムライン・記録・記入欄）
+- [x] 1.3 確認用 30 問の選び方と README の使い方
 
 ## 成功条件
 

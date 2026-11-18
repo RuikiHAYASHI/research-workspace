@@ -2,7 +2,7 @@
 date: 2026-11-19
 project: agentic-streaming-videoqa
 topic: Step 0 新リポジトリの準備
-status: approved
+status: implemented
 tags: [spec, short-term-memory, repository]
 ---
 
@@ -48,10 +48,10 @@ outputs/                      # 生の出力（git 管理外）
 
 ## Microsteps
 
-- [ ] 0.1 骨組み（README、.gitignore、requirements.txt、configs/paths.example.yaml、stm/config.py）
-- [ ] 0.2 公式コードを submodule で追加（338e5fe に固定）
-- [ ] 0.3 StreamingBench の読み込みと再現の出力の読み込み（stm/datasets/streamingbench.py、stm/results.py）と test
-- [ ] 0.4 カバー率の計算（stm/coverage.py）と test
+- [x] 0.1 骨組み（README、.gitignore、requirements.txt、configs/paths.example.yaml、stm/config.py）
+- [x] 0.2 公式コードを submodule で追加（338e5fe に固定）
+- [x] 0.3 StreamingBench の読み込みと再現の出力の読み込み（stm/datasets/streamingbench.py、stm/results.py）と test
+- [x] 0.4 カバー率の計算（stm/coverage.py）と test
 
 ## 成功条件
 

@@ -47,10 +47,10 @@ tags: [spec, experiment, short-term-memory, onestreamer, gpu]
 
 ## Microsteps
 
-- [ ] 3.1 公式コードとのつなぎ（stm/onestreamer.py）と、差分を切ったときの一致の test
-- [ ] 3.2 C のメモリと答えさせる実験のスクリプト（experiments/upper_bound.py、configs/experiments/upper_bound_*.yaml）
-- [ ] 3.3 A・B の記録を書くスクリプトと指示文 v1（prompts/record_clip_v1.txt）
-- [ ] 3.4 GPU のキューに積んで回す（experiments/queue.sh）
+- [x] 3.1 公式コードとのつなぎ（stm/onestreamer.py）と、差分を切ったときの一致の test
+- [x] 3.2 C のメモリと答えさせる実験のスクリプト（experiments/upper_bound.py、configs/experiments/upper_bound_*.yaml）
+- [x] 3.3 A・B の記録を書くスクリプトと指示文 v1（prompts/record_clip_v1.txt）
+- [x] 3.4 GPU のキューに積んで回す（experiments/queue.sh）
 - [ ] 3.5 集計（analysis/upper_bound_summary.py）と research-workspace への結果の記録
 
 ## 成功条件（実装）
