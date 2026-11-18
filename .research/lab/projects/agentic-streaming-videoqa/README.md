@@ -1,9 +1,9 @@
 ---
 project: agentic-streaming-videoqa
 status: active
-summary: OneStreamer-4Bを公式コードで再現（OVO-Bench 72.10・StreamingBench RT 86.28 など論文とほぼ一致）。直近の画像1枚でOVO 62.9・SB 78.9が取れ、記録の効果は回数・順序だけ。証拠が離れたベンチ（RIVERなど）で記録だけ・1枚の条件を測るか、方向転換するかを11/13に相談。
+summary: 11/13 MTGで、OneStreamerをベースモデルに、直近15秒だけを覚える短期メモリを泥臭くても実装して処理時間・メモリ・性能を確かめる方針に。解析は証拠の離れ具合のヒストグラムと、記録に証拠が含まれるかのLLM判定から。
 created: 2026-09-10
-last_updated: 2026-11-12
+last_updated: 2026-11-19
 ---
 
 # エージェント型オンラインストリーミングVideoQAの研究
@@ -62,6 +62,8 @@ YouTubeなどのライブ配信を想定し、動画を先頭から逐次的に�
 
 2026-11-03に、林の非公開リポジトリ `RuikiHAYASHI/2026_11_hayashi_onestreamer` に公式の `338e5fe` を push し（公式は `upstream`、fork ではない）、139 の `/mnt/HDD18TB/hayashi/2026_11_hayashi_onestreamer` の `repro/table1` で `paths.json`・`models.json` だけを書き換えた（`37ad913`）。データは林の判断で `/mnt/HDD18TB/hayashi/data/<公式の名前>/`（ODVBench・OVOBench など）に置き、zip・tar は展開を確かめてから消す。HF の版は2026-11-03時点のshaに固定し、ODV-Bench → OVO-Bench → OVBench のダウンロードを始めた（記録は `data/_onestreamer_download/`）。OneStreamer-4B の重みは前回落としたものが `fba29e6` と一致した。Qwen3-VL-4B-Instruct は `ebb281e` を落とし直した。計画との違い: 公式は OmniMMI の動画を `OmniMMI/videos/<video>` から読むので、HF の `clips/`（62GB）ではなく `videos/`（130GB）が要りそう（要確認）。
 
+2026-11-13のMTGで、OVO-Bench・StreamingBench は直近16枚（15秒）でほぼ答えられ、記録の効果を測りにくいという分析を報告した。教授は着眼点を評価しつつ、解析より実装を進めるよう求めた。OneStreamer をベースモデルにし、直近15秒（10秒・5秒）だけを覚える短期メモリを泥臭い方法でもよいので作り、処理時間・メモリ量・性能を確かめる（「まずは短期記憶で卒業を頑張れ」）。証拠が遠い問題への拡張は手法ができてから。解析は、StreamingBench の証拠の離れ具合のヒストグラムと離れ具合ごとの正答率、証拠区間の幅から始め、LLM に証拠を作らせて OneStreamer の記録に含まれるかを数える。別のモデル・データセットでも同じ傾向が出るか、なぜそうなるかまで踏み込む。再現の数字は自分の目で確かめてから AI にまとめさせる。リアルタイム性は優先度が低い。次にやることは MTG の場で具体化して書き残す。詳細は[2026-11-13 MTG議事録](meetings/2026-11-13-mtg.md)を参照する。
+
 ## マイルストーン
 
 - [ ] 研究方針を整理する
@@ -110,6 +112,10 @@ YouTubeなどのライブ配信を想定し、動画を先頭から逐次的に�
 
 - [x] Streamingモデルの精度を論文から集めて比較表にする
 - [ ] OneStreamer-4Bの論文の結果を、公式コードと同じ設定で139で再現する（[計画](specs/2026-11-02-onestreamer-reproduction-plan-spec.md)）
+- [ ] StreamingBench の証拠の離れ具合を数値にし、ヒストグラムと離れ具合ごとの正答率を出す
+- [ ] LLM で証拠を作り、OneStreamer の記録に証拠が含まれるかを数える
+- [ ] 直近15秒だけを覚える短期メモリを実装し、処理時間・メモリ量・性能を確かめる
+- [ ] 別のベースモデル・データセットでも同じ傾向が出るかを確かめる
 
 ## Workbench個人利用の起動・終了運用（2026-09-29ユーザー指示）
 
@@ -150,3 +156,4 @@ Workbenchは本人だけが必要時に利用するローカル開発用UIであ
 | 2026-11-04 | StreamingBench Real-Time を作り直した注釈で回し、86.28（論文 86.9）。途中で注釈の時刻の書き間違いと壊れた配布動画（sample_332）で 2 回止まり、直して 3 回に分けて回した推論を合わせて採点した。林の依頼で GPU 2・3 を空け、以降は GPU 0・1 で OVO-Bench（Backward → Real-Time → Forward）を実行中。MTG は林の体調不良で 11/06（金）に移った（[実行ログ](experiments/2026-11-03-onestreamer-reproduction.md)）。 |
 | 2026-11-12 | 直近の画像を1枚（質問の時刻）にした追加実験: OVO-Bench 記録＋1枚 65.64・1枚だけ 62.90、StreamingBench 80.56・78.92。記録は直近15秒の画像の代わりにならず（EPM 62.6→52.2）、効くのは回数・順序だけ。StreamingBench は注釈の窓の91%が質問の時刻を含むかそこで終わる（14:10 訂正。最初は「95%が質問の時刻で終わる」としたが、窓と質問の結び方の誤り）。証拠が離れていて距離が分かるstreamingベンチを調査（RIVER Retro-Memory・EgoLifeQA・S-EMBER）。厳しい条件でOneStreamerを改良するか方向転換するかを11/13に話し合う（[分析メモ §9](experiments/2026-11-11-onestreamer-ovobench-ovbench-results-and-failures.md)、[ベンチ調査](papers/2026-11-12-distant-evidence-streaming-benchmarks.md)、[話し合いの材料](../../../secretary/notes/brainstorm/2026-11-12-onestreamer-strict-condition-options.md)）。 |
 | 2026-11-12 | 何枚あれば答えられるか（記録なし、直近0・1・2・4・8・16枚）: OVO-Bench 43.9→62.9→65.5→67.8→68.7→70.2、StreamingBench 52.8→78.9→82.1→83.2→85.1→86.1（16枚だけは論文FIFO 86.3と一致）。2〜16枚で初めて解ける問題は12〜15%だけ。OVO-Bench の35%（1,062問）は16枚でも解けず、そこで記録＋16枚は15.3%・記録だけ28.3%で、記録はほとんど救えていない（分析メモ §10）。 |
+| 2026-11-13 | MTG: OneStreamer をベースモデルに、直近15秒の短期メモリを実装して処理時間・メモリ・性能を確かめる方針。解析は証拠の離れ具合のヒストグラムと、記録に証拠が含まれるかのLLM判定から。再現の数字は自分の目で確かめる（[議事録](meetings/2026-11-13-mtg.md)）。 |
