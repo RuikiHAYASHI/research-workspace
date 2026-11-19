@@ -35,6 +35,7 @@ tags: [spec, evidence, qwen3-vl-8b, siglip, viewer, streamingbench, onestreamer]
 - 範囲: 動画の 0 秒から max(質問の時刻 t, `time` の終わり e) まで（SigLIP と同じ）
 - 区切り: 10 秒の区切り [a, a+10] を 5 秒ずつずらす（a = 0, 5, 10, …）。1 fps で 11 枚。最後の区切りは範囲の終わりで切る
 - モデル: Qwen3-VL-8B-Instruct（`paths.yaml` の `qwen3_vl_8b`）、温度 0
+- 画像の大きさ: 1 枚 416×224（`max_pixels` 100,352、1 枚 91 トークン）。**OneStreamer が記録を書くときと同じ大きさ**（2026-11-20 に確かめた。公式の `configs/streamingbench.json` の caption が `max_pixels` 100,352 で、`caption_video.py` が `smart_resize` で縮める。30 問の元の動画 1920×1080・1280×720・640×360 は、どれも 416×224 になる）。OneStreamer が答えるときの直近 16 枚だけは元の大きさ（`source_pixels`）
 - 指示文 `prompts/evidence_locate_v1.txt`（下書き。林が確かめる）:
 
 ```text
