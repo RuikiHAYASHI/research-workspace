@@ -2,7 +2,7 @@
 date: 2026-11-19
 project: agentic-streaming-videoqa
 topic: Step 6 CLIP・SigLIP の類似度で証拠の場面を確かめるツール
-status: approved
+status: draft
 tags: [spec, clip, siglip, viewer, evidence, streamingbench]
 ---
 
@@ -41,7 +41,7 @@ tags: [spec, clip, siglip, viewer, evidence, streamingbench]
 
 ## Microsteps
 
-- [ ] 6.1 対象の選び方（パターンの印、広げられる yaml、順番固定のリスト）
+- [x] 6.1 対象の選び方（林が止める前に実装した。736da3e）（パターンの印、広げられる yaml、順番固定のリスト）
 - [ ] 6.2 類似度の計算（画像の埋め込みの保存、文ごとの曲線、山、1 問ずつ書き足し、続きから再開）と、山の検出の test
 - [ ] 6.3 ビューア（曲線、重ね書き、山へ飛ぶボタン、記入欄、絞り込み）
 - [ ] 6.4 実行（GPU で最優先、tmux）と、確認用のスクリプト・README
