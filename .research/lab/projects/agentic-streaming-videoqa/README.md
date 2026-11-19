@@ -1,9 +1,9 @@
 ---
 project: agentic-streaming-videoqa
 status: active
-summary: 11/13 MTGで、OneStreamerをベースモデルに、直近15秒だけを覚える短期メモリを泥臭くても実装して処理時間・メモリ・性能を確かめる方針に。解析は証拠の離れ具合のヒストグラムと、記録に証拠が含まれるかのLLM判定から。
+summary: OneStreamer-4Bをベースに直近N秒の短期メモリを試作（StreamingBench RT）。画像なしでは毎秒書き直す15秒メモリ66.7%が記録すべて59.2%を上回るが動画に追いつかず、区切って書く方は追いつくが60.3%。注釈timeは証拠の場面ではなさそう。11/20 MTGで証拠の距離の測り方と次の一手を相談。
 created: 2026-09-10
-last_updated: 2026-11-19
+last_updated: 2026-11-20
 ---
 
 # エージェント型オンラインストリーミングVideoQAの研究
@@ -157,3 +157,4 @@ Workbenchは本人だけが必要時に利用するローカル開発用UIであ
 | 2026-11-12 | 直近の画像を1枚（質問の時刻）にした追加実験: OVO-Bench 記録＋1枚 65.64・1枚だけ 62.90、StreamingBench 80.56・78.92。記録は直近15秒の画像の代わりにならず（EPM 62.6→52.2）、効くのは回数・順序だけ。StreamingBench は注釈の窓の91%が質問の時刻を含むかそこで終わる（14:10 訂正。最初は「95%が質問の時刻で終わる」としたが、窓と質問の結び方の誤り）。証拠が離れていて距離が分かるstreamingベンチを調査（RIVER Retro-Memory・EgoLifeQA・S-EMBER）。厳しい条件でOneStreamerを改良するか方向転換するかを11/13に話し合う（[分析メモ §9](experiments/2026-11-11-onestreamer-ovobench-ovbench-results-and-failures.md)、[ベンチ調査](papers/2026-11-12-distant-evidence-streaming-benchmarks.md)、[話し合いの材料](../../../secretary/notes/brainstorm/2026-11-12-onestreamer-strict-condition-options.md)）。 |
 | 2026-11-12 | 何枚あれば答えられるか（記録なし、直近0・1・2・4・8・16枚）: OVO-Bench 43.9→62.9→65.5→67.8→68.7→70.2、StreamingBench 52.8→78.9→82.1→83.2→85.1→86.1（16枚だけは論文FIFO 86.3と一致）。2〜16枚で初めて解ける問題は12〜15%だけ。OVO-Bench の35%（1,062問）は16枚でも解けず、そこで記録＋16枚は15.3%・記録だけ28.3%で、記録はほとんど救えていない（分析メモ §10）。 |
 | 2026-11-13 | MTG: OneStreamer をベースモデルに、直近15秒の短期メモリを実装して処理時間・メモリ・性能を確かめる方針。解析は証拠の離れ具合のヒストグラムと、記録に証拠が含まれるかのLLM判定から。再現の数字は自分の目で確かめる（[議事録](meetings/2026-11-13-mtg.md)）。 |
+| 2026-11-20 | 11/13 MTG後の1週間を振り返った（[振り返り](materials/2026-11-20-short-term-memory-week-review-mtg-materials.md)）。StreamingBench Real-Time・OneStreamer-4Bで、短期メモリ（区切って書くA・毎秒書き直すB・OneStreamerの記録をN秒残すC）の画像なしはA 60〜62・B 64〜67・C 55〜56（記録すべて59.2）、＋1枚では79〜82。書く処理はAが動画1秒あたり0.20〜0.37秒、Bが1.85〜2.87秒、OneStreamer本来が1.57秒（A6000）。注釈timeは長さ5種類・動画5等分の位置で、林の目視でも30問中「はい」7問。OneStreamerの記録に答えの事実が書かれていない問題が53%。別モデル・別データセット（③）、指示文の改善（⑪）はまだ。 |
