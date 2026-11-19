@@ -105,11 +105,11 @@ Use 1 to 3 facts. Each fact must describe what is visible (people, actions, obje
 - [x] 7.1 30 問の選び方（`analysis/select_step7_samples.py`、`step7_sample.json`）（b47d16e）
 - [x] 7.2 段 1・段 2・段 3 のスクリプト（`experiments/evidence_locate.py`）と指示文 2 つ。1 問 1 行で書き足し、続きから再開。区切りの作り方と証拠の区間のつなぎ方の test（c5cb1af）
 - [x] 7.3 1 問で試走し、出力を林に見せる（0352、`outputs/step7-smoke/`。23 区切り、1 区切り 3.6 秒、GPU メモリ最大 17 GB）
-- [ ] 7.4 30 問を GPU 0〜3 で回す（tmux）
-- [ ] 7.5 まとめ（`analysis/step7_summary.py`）
-- [ ] 7.6 ビューアの強化（絞り込み、サブタスクの説明、タイムラインの重ね書き、段 1〜3 の表示、記入欄）
+- [x] 7.4 30 問を GPU 0〜3 で回す（tmux）（林が 02:05 に許可。02:17〜02:41。最初は区切りごとの seek が遅かったので、問題ごとに先頭から 1 回だけ順に読むように変えて回し直した。画素は同じ）
+- [x] 7.5 まとめ（`analysis/step7_summary.py`）（e2168d2）
+- [x] 7.6 ビューアの強化（絞り込み、サブタスクの説明、タイムラインの重ね書き、段 1〜3 の表示、記入欄）（936d8c6。headless の Firefox で表示を確かめた）
 - [ ] 7.7 Notion 用の静的な HTML（置き場所を決めてから）
-- [ ] 7.8 research-workspace に記録
+- [x] 7.8 research-workspace に記録（[実験の記録](../experiments/2026-11-19-short-term-memory-and-evidence-distance.md) の Step 7）
 
 ## 成功条件（実装）
 
