@@ -53,9 +53,9 @@ tags: [spec, streaming, efficiency, onestreamer, short-term-memory, streamingben
 
 - [x] 8.1 `real_streaming.py` に動画の一覧（`--videos`）と、画像の読み方の変更（11cc919）
 - [x] 8.2 `experiments/onestreamer_stream.py`（公式の書き方の時間・メモリの計測、上限と実時間で答える）と、1 本の試走（本番の記録と一致するか）（11cc919。sample_71 の 60 秒まで: 質問の時刻 2 つとも本番の記録と一致、1 秒あたり約 1.0 秒）
-- [ ] 8.3 GPU 0〜3 のキューで回す（30 問の動画 → 50 本）（03:15 開始、`outputs/queue-step8/`、tmux `step8-gpu0〜3`）
-- [ ] 8.4 まとめ（`analysis/step8_summary.py`）と research-workspace への記録
-- [ ] 8.5 HTML のまとめ（Claude の artifact。Notion に埋め込むことも考える）
+- [x] 8.3 GPU 0〜3 のキューで回す（30 問の動画 → 50 本）（03:15 開始、`outputs/queue-step8/`、tmux `step8-gpu0〜3`。28 本は 06:32 に終わった。50 本の OneStreamer 本来は回している途中）
+- [x] 8.4 まとめ（`analysis/step8_summary.py`）と research-workspace への記録（[実験の記録](../experiments/2026-11-19-short-term-memory-and-evidence-distance.md) の Step 8）
+- [x] 8.5 HTML のまとめ（Claude の artifact。Notion に埋め込むことも考える）（https://claude.ai/artifact/L4tYv7Q2daDZo61rteMTEg、元の HTML は `artifacts/short-term-memory-report/index.html`）
 
 ## 対象外
 
