@@ -69,3 +69,12 @@ tags: [experiment, short-term-memory, streamingbench, coverage, onestreamer]
 - ビューアの確認用 30 問で、範囲と本当の証拠の位置を林が見る（特に、範囲が質問の時刻より前・後にある問題）
 - 論文の該当の節を原文で読む
 - 実験 3 の 100 問の結果（範囲だけで答えられない割合）
+
+## Step 6: CLIP・SigLIP の類似度の確認ツール（2026-11-19 昼〜）
+
+- 計画: [Step 6 の計画書](../specs/2026-11-19-stm-07-step6-clip-similarity-spec.md)。コード `1981e49`（計算）・`45bf68c`（ビューア）・`85e80e9`（確認用スクリプト）
+- 対象: 確認用の 30 問＋ 20 問（`time` が質問の時刻より前 7・後 7、直近 16 枚と重ならない 6）。サブタスクは各 4〜6 問。`configs/experiments/clip_sample.yaml` の数を増やすと順番を保って足される
+- 計算: SigLIP（`siglip-so400m-patch14-384`）で、秒 0 から max(質問の時刻, 区間の終わり) までの各秒の画像と、質問・質問＋正解・各選択肢の文のコサイン類似度。1 問 20 秒ほど（GPU 0、キューの shard 0 と一緒）。CLIP（`clip-vit-large-patch14`）は SigLIP の 50 問のあと、同じ tmux（`stm-clip`）で続けて回る
+- SigLIP の標準の tokenizer は sentencepiece が要り、GPU 用の環境にないので、同じ語彙の `tokenizer.json` を直接読んでいる
+- ビューアは headless の Firefox（WebDriver）で開き、3 段のグラフ（線 6 本）、山へ飛ぶボタン、表、「類似度あり」の絞り込みが出ることを確かめた
+- 途中（11 / 50 問）: 正解の選択肢の山（上位 3 つ）が `time` の区間に 1 つでも入る問題は 6 / 11。例 0046（Clips Summarize）は、正解の山 110・118・125 秒のうち 2 つが区間 [116,126] の中で、ほかの選択肢の山は区間の外
