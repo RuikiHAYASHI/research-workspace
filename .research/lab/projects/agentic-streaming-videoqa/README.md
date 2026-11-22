@@ -1,7 +1,7 @@
 ---
 project: agentic-streaming-videoqa
 status: active
-summary: OneStreamer-4Bベースの直近N秒の短期メモリ（StreamingBench RT）。11/20 MTGで窓の長さを変えた実験として報告したものは、実は直前15秒を別の指示文で書かせた実験だった（11/22訂正）。OneStreamerの記録の窓の長さだけを変える実験を準備中。
+summary: OneStreamer-4Bベースの直近N秒の短期メモリ（StreamingBench RT）。11/20 MTGで窓の長さを変えた実験として報告したものは、実は直前15秒を別の指示文で書かせた実験だった（11/22訂正）。OneStreamerの記録の窓の長さだけを16秒に変える実験を50本で実行中（11/22〜）。
 created: 2026-09-10
 last_updated: 2026-11-22
 ---
@@ -167,3 +167,4 @@ Workbenchは本人だけが必要時に利用するローカル開発用UIであ
 | 2026-11-20 | 11/13 MTG後の1週間を振り返った（[振り返り](materials/2026-11-20-short-term-memory-week-review-mtg-materials.md)）。StreamingBench Real-Time・OneStreamer-4Bで、短期メモリ（区切って書くA・毎秒書き直すB・OneStreamerの記録をN秒残すC）の画像なしはA 60〜62・B 64〜67・C 55〜56（記録すべて59.2）、＋1枚では79〜82。書く処理はAが動画1秒あたり0.20〜0.37秒、Bが1.85〜2.87秒、OneStreamer本来が1.57秒（A6000）。注釈timeは長さ5種類・動画5等分の位置で、林の目視でも30問中「はい」7問。OneStreamerの記録に答えの事実が書かれていない問題が53%。別モデル・別データセット（③）、指示文の改善（⑪）はまだ。 |
 | 2026-11-20 | MTG: 記録に証拠が入っているかの実験は手順がずれていた（直前15秒のキャプションに答えが残っているかを、LLM・動画なしで確かめる）。記録の窓を15秒にすると良くなるがCountingだけ逆転。窓の長さを変えたグラフ、Countingの動作の長さのヒストグラム、Countingは32秒・他は15秒の振り分けの実装へ。（[議事録](meetings/2026-11-20-mtg.md)） |
 | 2026-11-22 | 訂正: 11/20 MTGで「記録の窓を15秒にした」と報告した実験は、実際はOneStreamer-4Bに別の指示文で直前15秒から文章を書かせた実験だった。議事録に訂正を追記し、記録の窓の長さだけを変える実験の準備を始めた。 |
+| 2026-11-22 | OneStreamerの記録の窓だけを16秒にする実験を承認・実装し（`exp/record-window`、`fa2f057`）、50本・250問で開始。試走で履歴が16ターン・16秒で止まること、窓32秒は既存の記録と全秒一致することを確認（[実験](experiments/2026-11-22-onestreamer-record-window.md)）。 |
