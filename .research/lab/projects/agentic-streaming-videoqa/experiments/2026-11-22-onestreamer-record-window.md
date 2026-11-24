@@ -161,3 +161,17 @@ python3 repro/window/analyze_window.py --ids repro/window/ids50.txt \
 - 記録の処理時間は既存の値（1.581）と 1% 以内（1.569）。11/03〜04 の実行の時間をそのまま 32 秒の値として使ってよい [実験]
 - したがって、全 2,500 問で窓 32 秒を回し直す必要はない。全 2,500 問の比較は 86.28 の実行（既存）を窓 32 秒としてそのまま使う [AI の読み]
 - 同じ条件の 50 本で、窓 32 秒 → 16 秒の処理時間は 1.569 → 0.922（−41%）。この 2 点を直線で結ぶと 0.28 + 0.040・W（W は窓の秒）で、窓 8 秒なら約 0.60 になる見込み（外挿で、まだ測っていない）[AI の読み]
+
+## 窓 8 秒、全 2,500 問（2026-11-25 01:50〜、実行中）
+
+- 林が自分で起動した（コードの流れを追いながら実行するため）。コードは変えていない（`exp/record-window` の `9ad6e83`）
+- コマンド（139、tmux `os-win8`、worktree `/mnt/HDD18TB/hayashi/2026_11_hayashi_onestreamer_window`）:
+
+```bash
+GPUS=0,1,2,3 RUN_TAG=win8-all SAMPLE_IDS_FILE=repro/window/ids_all.txt ONESTREAMER_CONTEXT_FRAMES=32 repro/run.sh streamingbench full
+```
+
+- 出力: `Eval/outputs/OneStreamer-4B/streamingbench/win8-all-full/`（git の追跡外）。ログ: `Eval/outputs/_launcher_logs/2026-11-25_01-50-09_OneStreamer-4B_streamingbench_full.log`
+- 01:52 に確認: manifest の `caption.context_frames` は 32、2,500 問を 4 つの GPU に割り振り、4 枚とも約 9.6 GB・使用率 70〜98% で記録を書いている
+- 見込み: 12 時間前後（窓 16 秒の約 19 時間と、記録の処理時間が 0.95 → 約 0.60 になる見込みからの推定）
+- 予測（実行前、2026-11-25）: 記録の処理時間 ÷ 動画の長さは約 0.60（窓 32・16 秒の同じ 50 本の 2 点の直線 0.28 + 0.040・W から）。正答率は 86.5〜87.5 程度で、窓 16 秒と差が出にくい（記録なし・直近 16 枚だけで 86.1）。崩れるとしたら Counting [AI の読み]
