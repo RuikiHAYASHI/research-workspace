@@ -172,4 +172,5 @@ Workbenchは本人だけが必要時に利用するローカル開発用UIであ
 | 2026-11-25 | 窓32秒の回し直し（50本・250問）は、既存の記録と全秒一致・正誤も250/250同じ。記録の処理時間も1.581→1.569でほぼ同じ。全2,500問の32秒は既存の実行（86.28）をそのまま使い、回し直さない（[実験](experiments/2026-11-22-onestreamer-record-window.md)）。 |
 | 2026-11-25 | 窓8秒（`context_frames=32`）で全2,500問の推論を林が起動（01:50〜、run-id `win8-all-full`、12時間前後の見込み）（[実験](experiments/2026-11-22-onestreamer-record-window.md)）。 |
 | 2026-11-25 | 窓8秒の結果（全2,500問）: 正答率86.9（16秒87.1、p=0.68）、Counting 59.1、記録の処理時間 動画1秒あたり0.70秒（予測0.60より遅い）。記録を書いた回−27%、まとめ850→496、1回の出力99→147文字、同じ文の繰り返し65.4→39.4%（[実験](experiments/2026-11-22-onestreamer-record-window.md)）。 |
+| 2026-11-25 | 本家のStreamingBench推論のコードを読む道案内（前半: `execute()`から記録を1行書く`step()`まで。窓32秒の`sample_153`の実物付き）を作成（[ツアー](experiments/2026-11-25-onestreamer-streamingbench-inference-tour.md)）。 |
 | 2026-11-25 | 窓4秒（`context_frames=16`）で全2,500問の推論を林が起動（17:25〜、run-id `win4-all-full`、12〜13時間の見込み）。8〜32秒は正答率が平らなので外側の短い側を見る（[実験](experiments/2026-11-22-onestreamer-record-window.md)）。 |
