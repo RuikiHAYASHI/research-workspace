@@ -187,3 +187,121 @@ run-id: 窓 32 秒は 86.28 の実行（`recon2`・`recon3`・`recon4` を合わ
 3. **「記録なし・直近 16 枚だけ」（11/12、86.1）を窓 0 秒の点として置くか**。置くなら、11/12 の実行の答えさせ方が今と同じかを先に確かめる（まだ確かめていない）
 4. **時間はどれを主にするか**。「記録の処理時間 ÷ 動画の長さ」は GPU の枚数によらないので、比べる値として向いている。全体の所要時間（4 枚で何時間）は、枚数と GPU の種類に左右されるので、参考として添える
 5. 窓 4 秒（`win4-all`）は 2026-11-26 の時点で推論と公式の採点が終わっている（`metrics.json` で 0.8692）。まとめの表はまだ作っていない
+
+林の判断（2026-11-26）: この 5 点は、§8〜10 の疑問が解決してから話し合う。
+
+## 8. 環境変数で窓を変えられるようにした方法（林の質問、2026-11-26）
+
+環境変数は、コマンドの頭に付けて渡す値で、そのコマンドが起動したプログラムにも引き継がれる。値は次の順に流れる（コードを読んで確かめた）。
+
+```text
+ONESTREAMER_CONTEXT_FRAMES=16 repro/run.sh streamingbench full   ← 林が打つコマンド（頭に値を付ける）
+ └ repro/run.sh（bash）    … 値を引き継ぐだけ
+    └ eval_queue.py（親）  … recipes.protocol() が値を読む  ← AI が足したのはここだけ
+         設定 caption.context_frames を 128 → 16 にした設定を作り、manifest.json に書く（指紋も変わる）
+       └ worker.py × 4     … 環境変数ではなく manifest.json の設定を読む
+          └ local_runner.infer → run_shared_caption_pass → VideoCaptionSession（公式のまま）
+               max_rounds = context_frames ÷ fps = 16 ÷ 4 = 4
+               毎秒 history = history[-4:] で古いターンを捨てる
+```
+
+足したコード（`Eval/run_script/recipes.py` の `protocol`、98〜110 行目あたり）:
+
+```python
+config=read(.../configs/streamingbench.json) | dict(recent_frames=16, ...)   # ここまで公式と同じ
+frames=os.environ.get('ONESTREAMER_CONTEXT_FRAMES')    # 環境変数を読む。なければ None
+if frames:                                             # 付いていたときだけ
+    frames=int(frames)
+    if frames<=0 or frames%int(config['caption']['fps']):   # 4（fps）の倍数でなければ止める
+        raise ValueError(...)
+    config['caption']=dict(config['caption'],context_frames=frames)   # この 1 項目だけ置き換える
+return config
+```
+
+- 公式の設定ファイル（`streamingbench.json`）は書き換えていない。読み込んだあとの値を、プログラムの中で 1 項目だけ置き換える
+- 環境変数を付けなければ、公式と同じ 128（32 秒）で動く
+- 置き換えた値は manifest に入る。続きから回すとき（`--resume`）に環境変数を付け忘れると、設定が変わったと公式のコードが判断して止まるので、窓の違う実行が混ざらない
+- 実際に窓が効いたかは、動画ごとの記録の `caption_context_frames`（16）と、毎秒の `context_rounds` の最大（4）で確かめた
+
+## 9. StreamingBench.tsv の作り直し（林の質問、2026-11-26）
+
+### 中身が分からないのに作れるのか
+
+公式の本物のファイルは見ていないので、**値**は分からない。ただし**形**（どの列があり、各列がどう使われるか）は、ファイルを読む公式のコードから分かる。記入欄が分かっている申込書に、別の公開資料から値を書き写すのに近い。
+
+1. 列の名前: `recipes.records` が列の名前を指定して読む（`task, subtask, video, start, end, question, answer, answer_text`、`index`、`A〜E`、`eval_mode`）。この列がないとエラーで止まるので、本物にもこの列がある（`E` と `eval_mode` はなくても動く）
+2. 各列の意味: コードでの使われ方から分かる（下の表）
+3. 値: StreamingBench 公式の注釈 `questions_real.json`（`THUNLP-MT/StreamingBench@8929923`）と、StreamingBench 公式の評価コード
+
+分からないこと: `start` を全問 0 にしてよいか、選択肢の文の細部、問題の並び順（`index`）、コードが読まない列があったか（あっても結果には効かない）。
+
+近いと考える根拠: 問題 2,500・動画 499 本が StreamingBench の Real-Time と一致する。公式のコードの問題の名前が `streamingbench-realtime-<番号>` で、Real-Time 部分だけの表だと読める。同じやり方で作り直した OVO-Bench は 72.10（論文 72.1）、StreamingBench は 86.28（論文 86.9）。
+
+### 元の注釈の形
+
+`questions_real.json` は 2,252 件の配列で、1 件が「動画の 1 区間」。問題は合わせて 2,500 問、動画は 499 本。
+
+```json
+{"video_path": "./videos/sample_348_real.mp4", "time": "[0:00:00 - 0:00:10]", "video_categories": "preparation_of_meals",
+ "questions": [{"task_type": "Clips Summarize",
+   "question": "Which of the following options best summarizes the actions of the individual taken just now?",
+   "time_stamp": "00:00:31", "answer": "C",
+   "options": ["A. The individual organized serving trays ...", "B. ...", "C. The individual replenished bread inventory ...", "D. ..."],
+   "required_ability": "episodic memory"}]}
+```
+
+### 作った StreamingBench.tsv の列（2,500 行 × 15 列）
+
+| 列 | 公式のコードでの使われ方 | 作り直した値 | 正答率への効き |
+|---|---|---|---|
+| `index` | 問題の番号。`streamingbench-realtime-0000` のような名前になる | 0〜2,499（`questions_real.json` の順） | なし。公式の番号と同じとは限らない |
+| `task` | 集計の大分類 | 全問 `Real-Time Visual Understanding` | なし。StreamingBench の全体の値は全問の平均で、この列を使わない |
+| `subtask` | サブタスク別の集計 | `task_type`（10 種） | 全体の値にはなし |
+| `video` | 読む動画 | `videos/sample_N_real.mp4` | 大 |
+| `start` | 記録を書き始める時刻。`video` と `start` が同じ問題は、1 本の記録を共有する | 全問 0（StreamingBench 公式の評価コードと同じ） | 大。**ここが一番不確か** |
+| `end` | 質問の時刻。ここまでの記録と直近 16 枚で答える | `time_stamp` を秒に（5 問は動画の読める終わりで止めた） | 大 |
+| `question` | 質問文 | そのまま | 大 |
+| `A〜E` | 選択肢。コードが `A. ` を付けてモデルに見せる | `options` の頭の `A. ` を外したもの（付けたままだと `A. A. …` になる）。E は空 | 大 |
+| `answer` | 正解の文字 | そのまま | 大（採点） |
+| `answer_text` | 正解の文 | 正解の選択肢の文 | 答えさせる入力の文（`build_question_text`）には入らない |
+| `eval_mode` | 答えさせ方と採点の方式 | `mcq_letter`（選択肢の文字で答えさせる） | 大 |
+
+使っていない元の項目: `time`（`[0:00:00 - 0:00:10]` など。StreamingBench 公式の評価コードも使わず、区間は [0, `time_stamp`]）、`video_categories`、`required_ability`。
+
+作ったファイル: `/mnt/HDD18TB/hayashi/data/_onestreamer_reconstructed/StreamingBench/StreamingBench.tsv`。作るスクリプト: ブランチ `repro/reconstructed` の `repro/reconstruct/build_annotations.py` の `streamingbench()`。
+
+## 10. ログを書く部分（林の質問、2026-11-26）
+
+場所: `Eval/Proactive_Eval/OneStreamer/src/onestreamer/caption_optimized.py` の `run_shared_caption_pass`（StreamingBench で 1 本の動画の記録を作る関数）。OVO-Bench 用の `run_caption_pass` には足していない。
+
+この関数は公式では次の形で、AI は ①〜④ を足した。
+
+```text
+run_shared_caption_pass(動画 1 本)
+  ① GPU メモリの最大値の記録を 0 に戻す                   torch.cuda.reset_peak_memory_stats()
+  for 毎秒:
+      ② 時計を見る → raw = session.step(その 1 秒の映像) → 時計を見る → step_seconds
+         公式の session が持っている値を読んで書き足す:
+           input_tokens  = session.last_input_tokens   （公式のコードが毎回計算していたが、保存していなかった）
+           context_rounds = len(session.history)
+           context_video_start / end = 履歴の最初のターンの start / 最後のターンの end
+      outputs.append(その秒の記録)                          ← 公式
+      if 質問の時刻なら:
+          ③ 時計を見る → まとめ（finalize）→ 時計を見る → finalize_seconds[時刻]
+  return {…公式の項目…, runtime_seconds（公式）,
+          ④ finalize_seconds, gpu_name, peak_gpu_memory_mb}
+```
+
+- 新しいファイルは作っていない。返した辞書を公式のコード（`cache.py`）がそのまま JSON にして、`memory/shared_timelines/OneStreamer-4B/stream-<指紋>.json` に保存する。足した項目もそこに入る
+- 結果が変わらない理由: 足したのは、時計を読む・すでにある値を読む・GPU メモリの最大値の目盛りを戻すことだけで、モデルへの入力に触らない。窓 32 秒の回し直しで、50 本のすべての秒の出力が前と同じだった
+- `step_seconds` は `session.step` の中（映像を入力の形にする処理と、文章の生成）の時間で、動画を読み出す時間は入らない。読み出しも含めた全体は公式の `runtime_seconds`
+
+実例（窓 4 秒、`sample_96`、10〜11 秒の 1 回）:
+
+```json
+{"round": 10, "start": 10.0, "end": 11.0, "kind": "standby", "output": "</Silence>",
+ "step_seconds": 0.286, "input_tokens": 1083,
+ "context_rounds": 4, "context_video_start": 7.0, "context_video_end": 11.0}
+```
+
+上の 4 行目が AI が足した項目。履歴が 4 ターン、映像が 7〜11 秒の 4 秒分になっていて、窓 4 秒が効いていることが分かる。
