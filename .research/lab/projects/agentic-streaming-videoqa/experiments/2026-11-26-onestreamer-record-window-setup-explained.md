@@ -305,3 +305,187 @@ run_shared_caption_pass(動画 1 本)
 ```
 
 上の 4 行目が AI が足した項目。履歴が 4 ターン、映像が 7〜11 秒の 4 秒分になっていて、窓 4 秒が効いていることが分かる。
+
+## 11. 足した 7 行が何をしているか（林の質問、2026-11-26）
+
+`Eval/run_script/recipes.py` の `protocol()`。公式では 101 行目が `return read(...) | dict(...)` の 1 行で、AI はこれを `config=` に受けてから 104〜109 行目を足し、`return config` にした（ほかに 1 行目の `import os`）。
+
+```python
+101  config=read(ROOT/'Proactive_Eval/OneStreamer/configs'/f'{bench}.json') | dict(recent_frames=16, ...)
+104  frames=os.environ.get('ONESTREAMER_CONTEXT_FRAMES')
+105  if frames:
+106      frames=int(frames)
+107      if frames<=0 or frames%int(config['caption']['fps']):
+108          raise ValueError(...)
+109      config['caption']=dict(config['caption'],context_frames=frames)
+110  return config
+```
+
+| 行 | していること |
+|---|---|
+| 101 | （公式と同じ）設定ファイル `streamingbench.json` を読み、辞書にする。`\|` は辞書の足し合わせで、答えるときの直近 16 枚などの項目を足す |
+| 104 | 環境変数 `ONESTREAMER_CONTEXT_FRAMES` を文字列で読む。付けていなければ `None` |
+| 105 | 付けていなければ 106〜109 を飛ばす。設定は公式のまま（128） |
+| 106 | 文字列 `"16"` を数の 16 にする |
+| 107〜108 | 0 以下や、fps（4）で割り切れない値なら止める。公式の `VideoCaptionSession` は「秒の整数倍」を前提にしているため |
+| 109 | **ここが実際に窓を変える行**。設定の `caption` の中の `context_frames` だけを置き換えた新しい辞書を作り、元と入れ替える。ほかの項目（fps、指示文、出力の上限など）はそのまま |
+| 110 | 設定を返す |
+
+なぜこの 1 か所だけでよいか: 公式のコードでは、窓の長さを含む設定は、親（`eval_queue.py`）の 223 行目で `protocol(job)` を 1 回呼んで作り、`manifest.json` に書く。worker はこの manifest を読むだけで、`protocol()` を呼ばず、環境変数も見ない。設定は次の順に渡る。
+
+```text
+eval_queue.py 223 行目   job['protocol'] = protocol(job)    → manifest.json（窓 4 秒の実行で caption.context_frames = 16 と確認）
+local_runner.py 13〜16 行目  p = job['protocol'];  ExperimentConfig(caption = p['caption'])
+caption_optimized.py 76 行目  VideoCaptionSession(engine, sample, caption_config)
+caption_video.py 42〜45 行目  max_frames = 16;  max_rounds = 16 // 4 = 4
+caption_video.py 126 行目    history = history[-4:]          ← 窓がここで効く（公式のまま）
+```
+
+つまり、設定ができる最初の場所で値を差し替えれば、あとは公式のコードがその値を運んで使う。
+
+## 12. StreamingBench.tsv の実際の中身と、変換の正しさ（林の質問、2026-11-26）
+
+### 実際の中身
+
+公式の本物の `StreamingBench.tsv` は手に入っておらず、中身は誰も見ていない。見られるのは作り直したファイル（`/mnt/HDD18TB/hayashi/data/_onestreamer_reconstructed/StreamingBench/StreamingBench.tsv`）で、タブ区切りの 1 行 1 問、2,501 行（見出し 1 行＋2,500 問）。ファイルの先頭はそのまま:
+
+```text
+index	task	subtask	video	start	end	question	answer	answer_text	A	B	C	D	E	eval_mode
+0	Real-Time Visual Understanding	Clips Summarize	videos/sample_348_real.mp4	0.0	31.0	Which of the following options best summarizes the actions of the individual taken just now?	C	The individual replenished bread inventory by placing new buns onto the shelves.	The individual organized serving trays …	The individual retrieved produce …	The individual replenished bread inventory …	The individual checked inventory levels …		mcq_letter
+```
+
+3 行を表にしたもの:
+
+| 列 | 0 行目 | 50 行目（Counting） | 310 行目（区間を直した問題） |
+|---|---|---|---|
+| `index` | 0 | 50 | 310 |
+| `task` | Real-Time Visual Understanding | 同じ | 同じ |
+| `subtask` | Clips Summarize | Counting | Clips Summarize |
+| `video` | videos/sample_348_real.mp4 | videos/sample_91_real.mp4 | videos/sample_132_real.mp4 |
+| `start` | 0.0 | 0.0 | 0.0 |
+| `end` | 31.0 | 16.0 | 969.0（元は `00:12450`。動画の終わりで止めた） |
+| `question` | Which of the following options best summarizes the actions of the individual taken just now? | How many times in total have movie clips been inserted during this person's explanation so far? | Which of the following best summarizes the painting process just shown in the video? |
+| `answer` | C | D | C |
+| `answer_text` | The individual replenished bread inventory by placing new buns onto the shelves. | 0. | The video captures the detailed process of painting background of a portrait … |
+| `A` | The individual organized serving trays and sanitized the preparation area. | 2. | The artist is organizing painting tools in a vibrant studio. |
+| `B` | The individual retrieved produce from the refrigerator and began chopping vegetables. | 3. | The painter is applying broad strokes to a landscape painting. |
+| `C` | The individual replenished bread inventory by placing new buns onto the shelves. | 4. | （正解の文） |
+| `D` | The individual checked inventory levels and noted items lacking in stock. | 0. | The artist is blending colors on the palette … |
+| `E` | （空） | （空） | （空） |
+| `eval_mode` | mcq_letter | mcq_letter | mcq_letter |
+
+モデルに見せる質問の形（公式の `build_question_text`）: `Question:\n<question>\nOptions:\nA. <A>\nB. <B>\nC. <C>\nD. <D>\n<決まった指示文>\nBest option:(`。`answer_text` は見せない。
+
+### 変換の正しさ: 確かめられたことと、確かめられないこと
+
+正しさは 3 段に分かれる。
+
+| 段 | 問い | 状態 |
+|---|---|---|
+| 1. 写し間違い | 作った TSV は元の注釈 `questions_real.json` を正しく写しているか | **確かめた**（2026-11-26、全 2,500 行） |
+| 2. 元の注釈 | 公式の TSV も同じ注釈から作られたか | 間接的な根拠だけ |
+| 3. 読み方 | `start` を 0 にするなど、元の注釈を公式と同じ読み方で TSV にしたか | **確かめられない** |
+
+**1. 写し間違い（確かめた）**: 元の注釈と TSV を 1 行ずつ機械で突き合わせた（スクリプトは作業用の一時ファイルで、リポジトリには入れていない）。動画・質問・サブタスク・正解の文字・4 つの選択肢・正解の文は 2,500 行すべて一致、`start` はすべて 0。違うのは、わざと変えた `end` の 5 問だけ:
+
+| 行 | 動画 | 元の `time_stamp` | TSV の `end` | 理由 |
+|---|---|---|---|---|
+| 310 | sample_132 | `00:12450`（12,450 秒） | 969 | 注釈の書き間違い。動画の終わりで止めた |
+| 1020 | sample_197 | 00:11:49（709 秒） | 708 | 動画より 1 秒長い |
+| 1277 | sample_103 | 00:04:00（240 秒） | 239 | 動画より 1 秒長い |
+| 1075・1076 | sample_332 | 0:05:29・0:08:20 | 246 | 動画が 246 秒より後で壊れている |
+
+ほか: 選択肢は全問 4 つで、元の `A. ` などの頭の文字はすべて位置どおりだった（外しても順番は崩れない）。正解の文字は A〜D が 625 問ずつ。
+
+**2. 元の注釈（間接的な根拠）**:
+
+- 問題 2,500・動画 499 本・10 サブタスクが、StreamingBench の Real-Time 部分と一致する
+- 論文の付録の表 9 にあるサブタスク別の値と、作り直した注釈での値（窓 32 秒、86.28 の実行）を並べると、10 のうち 9 つは差が ±1.3 以内:
+
+| サブタスク（問題数） | 論文 | 再現 | 差 |
+|---|---|---|---|
+| Object（367） | 90.7 | 91.0 | +0.3 |
+| Attribute（306） | 93.1 | 91.8 | −1.3 |
+| Action（353） | 85.3 | 85.3 | 0.0 |
+| Text-Rich（321） | 94.1 | 94.4 | +0.3 |
+| Spatial（246） | 80.1 | 79.7 | −0.4 |
+| Clips Summarize（317） | 95.9 | 96.2 | +0.3 |
+| Event（161） | 84.4 | 83.9 | −0.5 |
+| **Counting（193）** | **61.7** | **54.9** | **−6.8** |
+| Causal（128） | 80.5 | 79.7 | −0.8 |
+| Prospective（108） | 87.0 | 87.0 | 0.0 |
+| 全体（2,500） | 86.9 | 86.3 | −0.6 |
+
+（論文のサブタスクの名前は Object Perception などで、対応づけは AI が行った。`repro/analysis/compare_paper_subtasks.py`）
+
+- 全体の差 −0.6 は約 15 問分で、Counting の −6.8 は約 13 問分。全体の差のほとんどが Counting から来ている
+
+**3. 読み方（確かめられない）**: 一番の候補は `start`。公式のコードは `video` と `start` の組ごとに記録を共有するので、公式の TSV が `start` を 0 以外（例: 元の注釈の `time` の区間の始まり）にしていたら、記録の長さが変わる。Counting は動画の始めから数える問題が多く、記録の長さに最も左右されるので、Counting だけ差が大きいことと合う。ただし、193 問での 6.8 ポイント（約 13 問）は偶然でも起こりうる大きさで、原因は分からない（AI の読み）。
+
+まとめ: **写し間違いがないことは確保できている。公式の TSV と同じであることは確保できていない**。確保するには、著者に本物の TSV を頼むしかない（GitHub の Issue など。外部への投稿なので林の判断）。窓の実験は、すべての窓で同じ作り直した TSV を使っているので、窓どうしの比較にはこの不確かさは効かない。効くのは論文の値との比較だけ。
+
+## 13. 保存される JSON の中身（林の質問、2026-11-26）
+
+3 種類あり、すべて公式のコードが書く。「AI」の印がある項目だけ AI が足した。値は窓 4 秒の実行（`win4-all`）の実物。
+
+### 1 ターン（1 秒）: 動画ごとの記録の `outputs` の 1 要素
+
+場所: `memory/shared_timelines/OneStreamer-4B/stream-<指紋>.json` の `outputs`（動画の秒数ぶん並ぶ。802 秒の動画なら 802 個）
+
+| 項目 | 例 | 意味 |
+|---|---|---|
+| `round` | 10 | 何回目か（0 から） |
+| `start`・`end` | 10.0・11.0 | この回に見せた 1 秒の範囲 |
+| `kind` | standby | 出力の種類。standby（`</Silence>`、何も書かない）・response（観察を書いた）・summary（まとめ） |
+| `memory_start`・`memory_end` | 10.0・11.0 | この出力が記録として指す時間の範囲 |
+| `output` | `</Silence>` | モデルの出力そのもの。response なら `</Observe> [1s] The person places a metal tray …` |
+| `step_seconds`（AI） | 0.286 | この 1 回にかかった時間（秒） |
+| `input_tokens`（AI） | 1083 | この 1 回の入力の長さ |
+| `context_rounds`（AI） | 4 | 履歴に残っているターンの数（窓 4 秒なら最大 4） |
+| `context_video_start`・`_end`（AI） | 7.0・11.0 | 履歴に残っている映像の範囲 |
+
+### 1 問: `shards/predictions-00k.jsonl` の 1 行
+
+AI が足した項目はない（すべて公式）。
+
+| 項目 | 例 | 意味 |
+|---|---|---|
+| `index`・`sample_id` | 0・streamingbench-realtime-0000 | 問題の番号と名前 |
+| `task`・`subtask` | Real-Time Visual Understanding・Clips Summarize | TSV の列 |
+| `video`・`media` | videos/sample_348_real.mp4・（絶対パス） | 動画 |
+| `start`・`end`・`cost` | 0.0・31.0・31.0 | 区間と、その長さ（shard を分けるときの重さ） |
+| `question`・`options`・`answer`・`answer_text`・`eval_mode` | … | TSV の列（`options` は A〜D をまとめた辞書） |
+| `prediction`・`parsed_output` | C・C | モデルの答えと、そこから読み取った選択肢 |
+| `hit` | 1 | 正解なら 1。正答率はこれの平均 |
+| `variant` | r16_fps1_source_hierarchical | 答えさせ方（直近 16 枚・1 fps・元の解像度・記録あり） |
+| `memory_text` | `<LONG_TERM_VIDEO_MEMORY> … <EVENT_CAPTIONS> [1s-2s] [1s] The person places …` | 答えるときに渡した記録の全文 |
+| `memory_meta` | tokens 309・events 8・truncated false | 記録の長さ、出来事の数、12,000 トークンを超えて削ったか |
+| `caption_cache` | …/stream-9ecefe113d210e5e.json | この問題が使った動画の記録のファイル |
+| `caption_counts` | rounds 31・captions 8・summaries 0 | 質問の時刻までの回数・記録の数・まとめの数 |
+| `recent_timestamps`・`recent_image_sizes` | 16.0, 17.0, … 31.0・1920×1080 | 答えるときに渡した直近 16 枚の時刻と大きさ |
+| `input_image_sizes`・`image_grid_thw` | 1920×1088・[1, 68, 120] | モデルの中での画像の大きさ |
+| `runtime_seconds` | 10.27 | 答える処理にかかった時間（記録づくりは含まない） |
+| `input_tokens`・`visual_tokens`・`text_tokens` | 33,398・32,640・758 | 答えるときの入力の長さ（画像と文字の内訳） |
+| `model_alias` | OneStreamer-4B | モデル |
+| `status`・`fingerprint` | ok・0204…4449 | worker が付ける。manifest の指紋と同じでないと、まとめるときに弾かれる |
+
+### 1 動画: `memory/shared_timelines/OneStreamer-4B/stream-<指紋>.json`
+
+その動画の質問すべてで共有する記録。
+
+| 項目 | 例 | 意味 |
+|---|---|---|
+| `sample_id` | stream-9ecefe113d210e5e | 記録の名前（動画と始まりの時刻から作る） |
+| `video` | …/sample_348_real.mp4 | 動画 |
+| `stream_start`・`stream_end` | 0.0・802.0 | 記録を書いた範囲（最後の質問の時刻まで） |
+| `boundaries` | [31, 206, 403, 607, 802] | この動画の質問の時刻 |
+| `caption_fps`・`caption_context_frames` | 4.0・16 | 1 秒の枚数と窓（16 枚 = 4 秒） |
+| `caption_control_protocol` ほか | silence_observe_summary_v50_training_user | 指示文の版 |
+| `runtime_seconds` | 627.7 | この動画の記録づくりにかかった時間。表の「記録の処理時間 ÷ 動画の長さ」はこれを使う |
+| `finalize_seconds`（AI） | {"31": 0.0002, …} | 質問の時刻ごとの、まとめにかかった時間 |
+| `gpu_name`（AI） | NVIDIA RTX A6000 | GPU |
+| `peak_gpu_memory_mb`（AI） | 8768.8 | この動画で使った GPU メモリの最大 |
+| `outputs` | 802 個 | 1 秒ごとの出力（上の「1 ターン」） |
+| `causal_events` | 234 個 | response と summary だけを抜き出したもの（記録の本体）。例: `{"kind": "response", "start": 1.0, "end": 2.0, "text": "[1s] The person places a metal tray …"}` |
+| `boundary_results` | 質問の時刻ごとの辞書 | その時刻で答えに使える記録（`events`）、数（`counts`）、その時刻に書かせたまとめ（`boundary_outputs`。何も書かなければ空） |
+| `fingerprint`・`model_alias`・`model_path` | … | 設定の指紋とモデル。窓が違うと指紋が変わり、別のファイルになる |
