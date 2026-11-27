@@ -319,3 +319,47 @@ GPUS=0,1,2,3 RUN_TAG=win4-all SAMPLE_IDS_FILE=repro/window/ids_all.txt ONESTREAM
 - 出力が `</Summary>` で文があるときだけ採用する。記録の時刻は「直前のまとめのあとの最初の観察の時刻」から質問の時刻まで（sample_91 では 1 秒〜質問の時刻）で、窓より長いことがある。中身はモデルが窓の中で見たものから書く
 - 採用したまとめは、その質問に答えるときの記録（`boundary_results[時刻].events`）にだけ入る。会話の履歴には戻さず、後の質問の記録にも入らない
 - 行った数（質問の時刻 2,480 のうち）: 窓 32 秒 567、16 秒 485、8 秒 359、4 秒 392。すべて `</Summary>` で採用された
+
+## 窓 32 秒で </Silence> が 32 秒以上続く区間と、帯のビューア（2026-11-27、林の依頼）
+
+- コード: worktree の `repro/window/silence_runs.py`（数と図）、`repro/window/timeline_viewer.py`・`timeline_viewer.html`（ビューア）。2026-11-27 時点で commit していない
+- 対象: 86.28 の実行（`merged-recon2-3-4-predictions.jsonl` が使った記録）、499 本・2,500 問
+
+### </Silence> が 32 秒以上続く区間 [実験]
+
+まとめ: worktree の `Eval/outputs/window-analysis/2026-11-27_14-18-09-silence32/`（`summary.md`・`runs.csv`・`questions.csv`）。図: [動画ごとの帯](figures/2026-11-27-win32-silence-runs-timeline.png)、[続いた長さの分布](figures/2026-11-27-win32-silence-run-lengths.png)
+
+| 項目 | 値 |
+|---|---|
+| 32 秒以上続いた区間 | 724 区間（202 / 499 本） |
+| その長さの合計 | 41,268 秒（記録を書いた 250,628 秒の 16.5%） |
+| 区間の長さ（中央値・最大） | 46・309 秒 |
+| 質問の時刻に、窓 32 秒の中が全部 </Silence> だった質問 | 172 / 2,500 問 |
+| その質問の正答率 / それ以外 | 85.5 / 86.3 |
+
+- 窓の中が全部 </Silence> だった質問: Spatial 54、Counting 36、Text-Rich 28、Attribute 23、Object 19、Action 7、Event 5
+- この区間では、記録を書くモデルからは、それより前に書いた観察が見えない。ただし答えるときは記録すべてと直近 16 枚を使うので、正答率の差は小さい（85.5 / 86.3）[AI の読み]
+
+### 帯のビューア
+
+```bash
+cd /mnt/HDD18TB/hayashi/2026_11_hayashi_onestreamer_window
+python3 repro/window/timeline_viewer.py \
+  --pred /mnt/HDD18TB/hayashi/2026_11_hayashi_onestreamer_recon/Eval/outputs/OneStreamer-4B/streamingbench/merged-recon2-3-4-predictions.jsonl \
+  --label "窓 32 秒" --port 8765
+# → http://localhost:8765/ （VS Code のポート転送）。止めるときは同じ端末で Ctrl+C
+```
+
+- 動画の下の帯: 1 区切りが 1 秒の出力（青 Observe・橙 Summary・灰 Silence）。ホバーで出力そのもの、クリックでその秒へ
+- 帯の上の ▼: 質問の時刻（緑 正解・赤 不正解）。クリックで、その質問に答えるときの入力を出す
+- 黄色の枠: 動画の今の秒の出力を書いたときに見えていた窓
+- 確かめたこと: API（499 本、sample_91 の 313 秒分と 5 問）、動画の途中読み出し（206・Content-Range）、知らない動画の指定は 404。画面はデータを埋め込んだ写しを headless の Firefox で撮って、帯・印・窓・入力の欄が出ることを確かめた。ブラウザで動画が再生されるかは確かめていない
+
+### 答えるときの入力 [コード]
+
+- 答えるときの入力そのもの（文と画像を並べたもの）は、ファイルに保存されていない。公式の `engine.answer`（`Eval/Proactive_Eval/OneStreamer/src/onestreamer/engine.py`）が、その場で次の順に組み立てる
+  1. system: `MEMORY_QA_SYSTEM`（`prompts.py`）
+  2. user: 記録の文（`memory_text`）→ `<RECENT_VISUAL_CONTEXT>` と説明の文 → 直近 16 枚（各 `<時刻s>` と画像）→ `</RECENT_VISUAL_CONTEXT>` と質問文（`build_question_text`: 質問・選択肢・"Answer with ONLY the single uppercase letter of the correct option."・"Best option:("）
+- 保存されているもの: 予測の各行（`shards/predictions-00k.jsonl`）の `memory_text`（記録の文の全文）、`recent_timestamps`・`recent_image_sizes`（画像の時刻と大きさ）、`question`・`options`。画像そのものは保存されていない
+- 質問の時刻のまとめ: 動画ごとの記録のファイルの `boundary_results["<時刻>"].boundary_outputs[].output`（モデルの出力そのもの）と、採用されたものは同じ `events` と、予測の `memory_text` の `<SEMANTIC_SUMMARIES>` の中に入る。例: streamingbench-realtime-0000（sample_348、31 秒）の `memory_text` に `[1s-31s] [0s-31s] The person places a tray on the machine, …`
+- ビューアの入力の欄は、保存されている値を、公式の関数（`MEMORY_QA_SYSTEM`・`build_question_text`）と `engine.answer` の文と同じ順で並べ直したもの。トークン数での突き合わせはしていない
