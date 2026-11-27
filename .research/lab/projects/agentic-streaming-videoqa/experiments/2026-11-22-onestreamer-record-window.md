@@ -363,3 +363,10 @@ python3 repro/window/timeline_viewer.py \
 - 保存されているもの: 予測の各行（`shards/predictions-00k.jsonl`）の `memory_text`（記録の文の全文）、`recent_timestamps`・`recent_image_sizes`（画像の時刻と大きさ）、`question`・`options`。画像そのものは保存されていない
 - 質問の時刻のまとめ: 動画ごとの記録のファイルの `boundary_results["<時刻>"].boundary_outputs[].output`（モデルの出力そのもの）と、採用されたものは同じ `events` と、予測の `memory_text` の `<SEMANTIC_SUMMARIES>` の中に入る。例: streamingbench-realtime-0000（sample_348、31 秒）の `memory_text` に `[1s-31s] [0s-31s] The person places a tray on the machine, …`
 - ビューアの入力の欄は、保存されている値を、公式の関数（`MEMORY_QA_SYSTEM`・`build_question_text`）と `engine.answer` の文と同じ順で並べ直したもの。トークン数での突き合わせはしていない
+
+### 答えるときの記録の時刻は書き換えていない（2026-11-27、林の質問から）[コード・実験]
+
+- 記録の文の 1 行は `[その回の始まり s-終わり s] ` ＋ モデルの出力から先頭の制御トークンを外した文（`memory.py` の `_line`）。モデルの出力は、生成のあと末尾の終わりのトークンを外すだけ（`shared/inference_fast.py` の `_strip_end_tokens`）で、時刻を直す処理はない
+- 窓 32 秒の 2,500 問のうち、12,000 トークンを超えなかった 2,471 問すべてで、予測の `memory_text` の `<EVENT_CAPTIONS>` の中身が、毎秒の出力（raw）から上の決まりで作った文と完全に一致した
+- モデルが書く時刻がその回の時刻とそろって見えるのは、記録を書くときの入力の映像に `<46.0 seconds>` のように時刻が付いていて、モデルがほとんどの回で今の秒をそのまま書くため。`memory_text` の行（質問ごとに数えた延べ）のうち 1 時点の時刻（`[46s]`）が 94,888 行で、その回の始まりと違うのは 261 行だけ。区間の時刻（`[0s-63s]` など）は 34,944 行
+- `[1s]` という書き方もモデルの出力そのもの。指示文は `[16.0 seconds]` の形を求めているが、そう書いていない
