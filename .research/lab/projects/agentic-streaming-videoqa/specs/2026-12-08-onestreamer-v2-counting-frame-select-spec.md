@@ -75,8 +75,10 @@ For each new one-second clip, answer CHANGE or NONE.
 ### 4.2 答える段階（Counting の 193 問）
 
 - 入力: 既存の `memory_text`（§2）＋選んだフレーム列（0 秒から質問の時刻まで、残した時刻すべて、古い順）＋質問
-- フレームは動画の残した時刻から取り出す。**解像度は §9 の B1 で決める**
+- フレームは動画の残した時刻から取り出す。**解像度は今の直近 16 枚と同じく元の画素のまま**（`recent_resize_policy='source_pixels'`、`do_resize=False`、林 2026-12-08）。1920×1080 で 1 枚約 2,040 トークンなので、90 枚なら画像だけで約 18 万トークンになる
 - 枚数の上限は設けない（林）。入れた枚数・時刻・入力トークン数を記録する
+- **GPU メモリを問ごとに測る**（林、特に答える段階）: 問ごとに `torch.cuda.reset_peak_memory_stats()` してから答え、`max_memory_allocated` と `max_memory_reserved`、入れた枚数、画像のトークン数、入力トークン数、答える時間を保存する
+- GPU メモリが足りずに失敗した問（OOM）は、その問の枚数・トークン数とエラーを記録して次の問へ進む。**解像度を下げる・枚数を減らすなどの代わりの処理は入れない**。OOM が出たら結果とあわせて林に相談する
 - `engine.py` の `answer` に、`<RECENT_VISUAL_CONTEXT>` の説明の文を渡せる引数を足す（渡さないときは今と全く同じ文）
 - システムプロンプト（`MEMORY_QA_SYSTEM` を元に、2・3 段落目を差し替え。新しい定数として足し、元の定数は変えない）:
 
@@ -96,7 +98,7 @@ Base the answer only on the supplied memory and frames, select the single best o
 The following key frames were kept each time the shot changed, from the beginning of the video to the question time, ordered from oldest to newest.
 ```
 
-（解像度について今の文が書いている一文は、B1 の決定に合わせて付けるかを決める）
+このあとに、今の文と同じ解像度の一文（"They retain their decoded source pixels; only minimal border padding may be added to align them to the model patch grid."）を続ける（解像度が今と同じなので）。
 
 - 確認用に、同じスクリプトで「直近 16 枚＋元のシステムプロンプト」でも答えられるようにし、既存の予測と一致するかを見る（§6）
 
@@ -107,7 +109,7 @@ The following key frames were kept each time the shot changed, from the beginnin
 - 正答率: Counting 193 問、so far 172 問、映画の差し込み 170 問（33 本）、そのうち人手で見た 10 本を除く 23 本の問、「今見えている数」の 21 問。比べる相手は既存の予測（窓 32 秒）と記録なし（`nomem16`）
 - 全 2,500 問の正答率（Counting だけ差し替え）
 - フレーム選択: 動画 1 秒あたりの処理時間、1 回の時間の分布、入力トークン、GPU メモリの最大、残した枚数（動画ごと、質問の時刻ごと）、決まった形以外の回数
-- 答える段階: 入れた枚数、入力トークン数、GPU メモリの最大、答える時間
+- 答える段階: 入れた枚数、入力トークン数、GPU メモリの最大（問ごと。枚数・トークン数との関係を図にする）、答える時間、OOM の問の数
 - 記録は既存の値（`win32-50-full` の GPU メモリの最大、記録を 1 回書く時間）を分けて載せる
 
 ## 5. 進め方
@@ -129,9 +131,10 @@ The following key frames were kept each time the shot changed, from the beginnin
 
 ## 7. 実行
 
-- サーバー 139（RTX A6000、48 GB）の GPU を使う。使う前に空きを確かめ、tmux で回す。動画単位で GPU に分ける
-- run-id: `fsel-p<版>-10`（10 本）、`fsel-p<版>-all`（55 本）。出力は worktree の `Eval/outputs/OneStreamer-4B/streamingbench/<run-id>/` の下に、フレーム選択（`select/`）と答える段階（`answer/`）を分けて置く（git の追跡外）。止まったら、済んだ動画・問を読み飛ばして続きから回る
-- 時間の見込み（推定）: フレーム選択は出力が 1 語なので、記録（動画 1 秒あたり 1.59 秒）より速いはず。55 本・約 16,600 秒を GPU 4 枚で 2 時間前後。答える段階は 193 問で、枚数と解像度（B1）しだい
+- サーバー 139（RTX A6000、48 GB）の GPU を使う。**サーバーが混んでいて、1 枚しか使えないこともある（2026-12-08 時点では 1 枚も空いていない）**。使う GPU の数は起動のときに指定し、1 枚でも回せるようにする（2 枚以上なら動画単位で分ける）。使う前に空きを確かめ、tmux で回す
+- run-id: `fsel-p<版>-10`（10 本）、`fsel-p<版>-all`（55 本）。出力は worktree の `Eval/outputs/OneStreamer-4B/streamingbench/<run-id>/` の下に、フレーム選択（`select/`）と答える段階（`answer/`）を分けて置く（git の追跡外）。止まったら、済んだ動画・問を読み飛ばして続きから回る。GPU が空いた分だけ少しずつ回せる
+- 時間の見込み（推定）: フレーム選択は出力が 1 語なので、記録（動画 1 秒あたり 1.59 秒）より速いはず。55 本・約 16,600 秒を GPU 1 枚で数時間（4 枚なら 2 時間前後）。答える段階は 193 問で、元の画素の枚数が多い問ほど重い
+- GPU がないあいだは、コードを書くところまで進める（試走は GPU が空いてから）
 - **10 本と 55 本の実行は、それぞれ林の指示を受けてから始める**
 
 ## 8. 対象外
@@ -144,8 +147,8 @@ The following key frames were kept each time the shot changed, from the beginnin
 
 ## 9. 未決（approved の前に決める）
 
-- **B1（blocking）答えるときのフレームの解像度**: 12/06 に「今の直近 16 枚と同じ扱い（`max_pixels=100352` の範囲）」と決めたが、これは AI の説明の誤りに基づいていた。実際には、今の直近 16 枚は**元の画素のまま**入っている（`recent_resize_policy='source_pixels'`、`do_resize=False`）。Counting の 193 問では 1920×1080 が 141 問、1280×720 が 51 問で、16 枚の画像だけで 32,640 トークン（1 枚あたり約 2,040）。選んだフレームが 90 枚になると、元の画素のままでは画像だけで約 18 万トークンになる
-- **B2（blocking）10 本のあと 55 本に進む条件**: 案は「10 本の結果を林が見て決める」（数値のしきい値は置かない）
+- ~~B1 答えるときのフレームの解像度~~ → 決定（2026-12-08、林）: **元の画素のまま**（§4.2）。12/06 の「`max_pixels=100352` の範囲」は AI の説明の誤り（今の直近 16 枚は元の画素のまま入っている。Counting 193 問で 1920×1080 が 141 問、1280×720 が 51 問、16 枚で画像 32,640 トークン）に基づいていたので決め直した
+- **B2（blocking）10 本のあと 55 本に進む条件**: 案は「10 本の結果を林が見て決める」（数値のしきい値は置かない）。林に説明し直す
 
 non-blocking（実装者が既存の書き方に合わせて決めてよい）:
 
@@ -155,3 +158,4 @@ non-blocking（実装者が既存の書き方に合わせて決めてよい）:
 ## 10. 変更履歴
 
 - 2026-12-08: draft を作成
+- 2026-12-08: B1 を決定（答えるときの解像度は元の画素のまま、林）。答える段階の GPU メモリを問ごとに測ること、OOM の扱い、GPU 1 枚でも回せることを追加（林: サーバーが混んでいて 1 枚しか使えないこともある。今は 1 枚も使えない）
