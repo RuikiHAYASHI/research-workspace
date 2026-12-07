@@ -588,3 +588,8 @@ OneStreamer と同じく 1 秒ずつ（スライディングウィンドウ）�
 | 16 | 日程 | 林が管理する | — |
 
 今後（林）: Counting のうち「今の映像で答えられそうな」21 問は、実際に動画を見て確かめる（TODO には未追加）
+
+## 追記（2026-12-08、spec 化）
+
+- spec（draft）: [OneStreamer v2: Counting 用のフレーム選択](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-08-onestreamer-v2-counting-frame-select-spec.md)
+- **訂正**: #9 で「今の直近 16 枚と同じ扱い（`max_pixels=100352` の範囲）」と書いたのは、AI の説明の誤り。今の直近 16 枚は元の画素のまま入っている（`recent_resize_policy='source_pixels'`、`do_resize=False`）。Counting 193 問では 1920×1080 が 141 問、1280×720 が 51 問で、16 枚で画像 32,640 トークン（1 枚約 2,040）[コード・実験]。答えるときの解像度は spec の B1 として決め直す
