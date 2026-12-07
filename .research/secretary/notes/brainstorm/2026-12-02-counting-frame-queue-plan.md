@@ -533,3 +533,18 @@ OneStreamer と同じく 1 秒ずつ（スライディングウィンドウ）�
   - `CHANGE` のときは、その 1 秒の最後の 1 枚（例: 196.75 秒）を残す
   - 動画の最初の 1 秒は判断させずに残す（最後の 1 枚）
   - 前の 1 秒からこの 1 秒に入るところの切り替わりも含める。すでに報告した切り替わりはもう一度報告しない
+
+## 追記（2026-12-08、答える側のプロンプト）
+
+### たたき台（AI の案、英語は今の `MEMORY_QA_SYSTEM` に合わせる）
+
+- システムプロンプトの「2. Recent video frames …」を差し替える: "2. Key frames selected while the video was playing, without access to the current question. A frame was kept each time the shot changed (a cut to a different view, scene, or source video), from the beginning of the video up to the question time, ordered from oldest to newest with timestamps. The screen stayed in the same shot between consecutive key frames, so the last key frame shows the shot on screen at the question time."（最後の一文は「今見えている数」の 21 問のため）
+- 枠の中の説明の文: "The following key frames were kept each time the shot changed, from the beginning of the video to the question time, ordered from oldest to newest."
+
+### 決まったこと（林、2026-12-08）
+
+- 記録とフレームのどちらを優先するか: **役割分担を書く（案 b）**。画面に何がいつ映ったかはフレームを主な根拠にし、フレームに映らない細部は記録を使う。今の「食い違ったらフレームを優先」は、フレームが最新の状態を表す前提なので置き換える
+
+### 未決
+
+- まとまりのヒント（「続いた 1 つの区間の中にカットが複数あり、続く数枚が同じ区間に属することがある。中身と時刻で見分ける」）を書くか（案 i: 書かない / 案 ii: 書く）
