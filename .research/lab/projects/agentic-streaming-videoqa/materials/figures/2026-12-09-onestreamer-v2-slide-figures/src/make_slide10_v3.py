@@ -23,6 +23,7 @@ from make_figs import DARK, GRAY, GREEN, GREEN_BG, MAG, MAG_BG, RED, BLUEGRAY  #
 from make_slide10_v2 import X0, X1, TMAX, FILM_Y, THUMB_W, THUMB_H, N_FRAMES, OUT_Y, thumb_x  # noqa: E402
 
 TRASH = {0, 1, 4, 5, 6, 7, 13}   # 林の版でゴミ箱のマークを付けたフレーム（左から 0 始まり）
+WASH = 0.6                        # 捨てるフレームにかぶせる白い四角の不透明度（PowerPoint の透過性 40%）
 CX = 742                          # 桃色の枠（139〜1345）の中心
 Q_X = 1334                        # 質問の破線
 
@@ -42,8 +43,10 @@ LAYOUT = {
 
 
 def trash(f, x, y, w, h):
-    """ゴミ箱のマーク（黒）。林のスライドではアイコンを使っているので、ここでは近い形を図形で描く"""
+    """捨てるマーク: 白い四角（不透明度 WASH）で画像を薄くし、その上に黒いゴミ箱。
+    林のスライドではゴミ箱にアイコンを使っているので、ここでは近い形を図形で描く"""
     with f.group("捨てるマーク"):
+        f.r(x, y, w, h, fill="#ffffff", rx=0, op=WASH)                                      # 白い四角で画像を薄くする
         cx = x + w / 2
         f.r(cx - w * 0.09, y + h * 0.10, w * 0.18, h * 0.10, stroke=DARK, sw=3.2, rx=2)       # 取っ手
         f.r(cx - w * 0.30, y + h * 0.19, w * 0.60, h * 0.09, fill=DARK, rx=2)                  # ふた
