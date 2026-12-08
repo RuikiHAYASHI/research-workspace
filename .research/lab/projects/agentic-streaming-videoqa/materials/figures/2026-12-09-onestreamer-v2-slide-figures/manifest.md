@@ -10,6 +10,8 @@
 | `src/extract_frames.sh` | 動画から図に使うフレームを取り出す |
 | `src/make_figs.py` | 図を作るスクリプト（配置はここで決める） |
 | `src/make_pptx.py` | `make_figs.py` の配置のまま、描く先を PowerPoint にして pptx を作る |
+| `slide10_v2.svg` / `.png`、`slide10-v2.pptx` | 10 枚目の 2 版（林が作り直した 10 枚目をもとに描き直したもの）。下の「10 枚目の 2 版」 |
+| `src/make_slide10_v2.py` | 10 枚目の 2 版を作るスクリプト（SVG と pptx の両方） |
 
 ## 図の中身と根拠（すべて実データ）
 
@@ -38,6 +40,17 @@
 - フレームは幅 640 px で取り出して入れた（SVG・PNG は 320 px）
 - 確かめたこと: XML がすべて整形式で参照先がすべてあること、セクションの一覧に外したスライドの番号が残っていないこと、pptx を読み戻して図形の位置・大きさ・切り抜きを描き直すと SVG 版と同じ配置になること。**PowerPoint・LibreOffice で開いての確認はしていない**（この環境に入っていない）。文字の縦の位置は Noto Sans JP の字形の値から決めたので、少しずれることがある
 
+## 10 枚目の 2 版（2026-12-09）
+
+林が 1 版の pptx をもとに 10 枚目を作り直した（入力動画のフィルムの上に横長の VLM、その下に「【提案手法】タスク別フレーム選択」、下にテキストメモリ → VLM、画像列 → VLM）。そのスクリーンショットから位置を測って同じ配置で描き、次を足した（林の指示）。
+
+- 入力動画の各フレームから下への矢印（質問より前の 14 枚。1 版では 1 枚目にだけあった）と、その下のフレームの列。残すフレームはそのままの画像、捨てるフレームには「捨てるマーク」（60% の白で薄めて赤い × を重ねたグループ）をかぶせる。林が自分でマークをかぶせるので、ここでは左から 1 枚目だけにマークを付けた。**どのフレームにマークを付けるかは、実際の選択の結果ではなく説明用**
+- 下の VLM に質問（右から）を入れ、回答（下へ）を出す形にした。質問と回答は 1 版と同じ実データ（271 秒の問、v2 の答え B = 5）
+- 林の版から変えたところ: 桃色の枠と上の VLM の帯を右へ 38 px（0.78 cm）広げた（下の列の 14 枚目は質問の時刻をまたぐので、枠からはみ出さないように）。上の VLM の文字は矢印と重ならないよう 7・8 本目の矢印のあいだに置いた
+- フィルムの位置・大きさは 1 版と同じなので、`slide10-v2.pptx` の図形をコピーして林のスライドに貼ると位置が合う
+- フィルムの各フレームは、20 秒ごとの区間の真ん中（10, 30, …, 270 秒）。動画は `/mnt/HDD18TB/hayashi/data/StreamingBench/videos/sample_75_real.mp4`
+- 確かめたこと: 1 版と同じ（XML・参照先・セクション、読み戻しの配置）。PowerPoint で開いての確認はしていない
+
 ## 作り直すとき
 
 フレームは git で追跡しない場所に取り出す。
@@ -54,6 +67,14 @@ pptx は幅 640 px のフレームで作る。
 ```bash
 bash src/extract_frames.sh /tmp/onestreamer-v2-slide-frames640 640
 uvx --with python-pptx python src/make_pptx.py <発表スライド.pptx> /tmp/onestreamer-v2-slide-frames640 slide10-11.pptx
+```
+
+10 枚目の 2 版:
+
+```bash
+python3 src/make_slide10_v2.py svg /tmp/onestreamer-v2-slide-frames .
+uvx --from cairosvg cairosvg slide10_v2.svg -o slide10_v2.png -s 1.5
+uvx --with python-pptx python src/make_slide10_v2.py pptx <発表スライド.pptx> /tmp/onestreamer-v2-slide-frames640 slide10-v2.pptx
 ```
 
 2026-12-09 に、フレームを取り出し直して作り直した図が、元の図と画素まで同じになることを確かめた。

@@ -139,6 +139,9 @@ class PptxFig(mf.Fig):
             sh.fill.background()
         else:
             sh.fill.solid(); sh.fill.fore_color.rgb = rgb(fill)
+            if op != 1:
+                clr = sh._element.spPr.find(qn("a:solidFill")).find(qn("a:srgbClr"))
+                etree.SubElement(clr, qn("a:alpha")).set("val", str(int(op * 100000)))
         set_line(sh, stroke, sw * self.k, dash=dash)
         return sh
 
