@@ -14,6 +14,8 @@
 | `src/make_slide10_v2.py` | 10 枚目の 2 版を作るスクリプト（SVG と pptx の両方） |
 | `slide10_v3.svg` / `.png`、`slide10-v3.pptx` | 10 枚目の 3 版（下の答える段階を左右対称に並べ直したもの）。下の「10 枚目の 3 版」 |
 | `src/make_slide10_v3.py` | 10 枚目の 3 版を作るスクリプト（SVG と pptx の両方、位置の一覧も出す） |
+| `slide11_v3.svg` / `.png`、`slide11-v3.pptx` | 11 枚目の 3 版（10 枚目の 3 版と同じ部品で、Counting とそれ以外を上下 2 段に並べたもの）。下の「11 枚目の 3 版」 |
+| `src/make_slide11_v3.py` | 11 枚目の 3 版を作るスクリプト（SVG と pptx の両方） |
 
 ## 図の中身と根拠（すべて実データ）
 
@@ -74,6 +76,17 @@
 | 質問の箱 | 18.67 | 12.33 | 5.53 | 1.36 |
 | 回答の箱 | 13.47 | 15.15 | 4.54 | 1.36 |
 
+## 11 枚目の 3 版（2026-12-09）
+
+林の指示（「11 枚目も同じ感じで作り直して」）で、10 枚目の 3 版と同じ部品（フィルム、真ん中の帯、フレームごとの矢印、下のフレームの列、白い四角＋ゴミ箱の捨てるマーク、質問の赤い破線）を使い、上下 2 段で比べる形にした。
+
+- 上（桃色）「回数を聞く質問（Counting）のとき」: 真ん中の帯は緑の「VLM（場面が切り替わったフレームを残す）」。捨てるマークは 10 枚目と同じ左から 1・2・5・6・7・8・14 枚目（説明用で、実際の選択の結果ではない）。下に「【提案手法】残ったフレームをすべて回答の VLM へ」
+- 下（灰色）「それ以外の質問のとき」: 真ん中の帯は灰色の「VLM は使わず、質問の直前 16 秒だけを残す」。最後の 1 枚（14 枚目）だけを残し、ほかはすべて捨てるマーク。下に「直前 16 枚を回答の VLM へ（OneStreamer と同じ）」。フィルムの 1 枚は 20 秒ぶんなので、直前 16 秒を最後の 1 枚で表した模式図
+- 上下で同じフィルムを使い、真ん中の帯と捨てるマークの付き方だけが違うので、違いがそこに目が行く
+- 縦の矢印は真ん中の帯の下をくぐらせた（帯の文字と重ねないため。10 枚目は矢印が帯の上を通る）
+- 質問の破線は 10 枚目と同じ x（下の列の 14 枚目の右端）
+- 確かめたこと: 10 枚目の 3 版と同じ。PowerPoint で開いての確認はしていない
+
 ## 作り直すとき
 
 フレームは git で追跡しない場所に取り出す。
@@ -106,6 +119,14 @@ uvx --with python-pptx python src/make_slide10_v2.py pptx <発表スライド.pp
 python3 src/make_slide10_v3.py svg /tmp/onestreamer-v2-slide-frames .
 uvx --from cairosvg cairosvg slide10_v3.svg -o slide10_v3.png -s 1.5
 uvx --with python-pptx python src/make_slide10_v3.py pptx <発表スライド.pptx> /tmp/onestreamer-v2-slide-frames640 slide10-v3.pptx /tmp/layout.md
+```
+
+11 枚目の 3 版:
+
+```bash
+python3 src/make_slide11_v3.py svg /tmp/onestreamer-v2-slide-frames .
+uvx --from cairosvg cairosvg slide11_v3.svg -o slide11_v3.png -s 1.5
+uvx --with python-pptx python src/make_slide11_v3.py pptx <発表スライド.pptx> /tmp/onestreamer-v2-slide-frames640 slide11-v3.pptx
 ```
 
 2026-12-09 に、フレームを取り出し直して作り直した図が、元の図と画素まで同じになることを確かめた。
