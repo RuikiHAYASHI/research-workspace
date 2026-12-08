@@ -1,4 +1,4 @@
-"""OneStreamer v2（Counting 用のフレーム選択）の手法図を SVG で描く。
+"""OneStreamer v2 の手法図を SVG で描く。モデルは付け替えできる VLM、残すフレームは選ぶ基準（プロンプト）で決まる形で描く。
 
 論文の 2 段組の幅（約 7 inch）に縮めても文字が 5〜6 pt 以上になるよう、幅 1400 px で描く。
 実行: python3 make_method.py  → ../method.svg
@@ -49,6 +49,15 @@ class Fig:
         Path(path).write_text("\n".join(self.out), encoding="utf-8")
 
 
+def plug(f, x, y, color):
+    """付け替えできる部品の印（コンセントのプラグ）。(x, y) は本体の左上"""
+    f.add(f'<g stroke="{color}" fill="{color}" stroke-linecap="round">'
+          f'<line x1="{x + 5}" y1="{y - 7}" x2="{x + 5}" y2="{y}" stroke-width="2.5"/>'
+          f'<line x1="{x + 13}" y1="{y - 7}" x2="{x + 13}" y2="{y}" stroke-width="2.5"/>'
+          f'<rect x="{x}" y="{y}" width="18" height="11" rx="3" stroke-width="0"/>'
+          f'<path d="M{x + 9},{y + 11} v5 q0,4 -5,4 h-6" fill="none" stroke-width="2"/></g>')
+
+
 # ---- 説明用のサムネイル（実際の動画の画像は使わない） ----
 def thumb(f, x, y, w, h, kind):
     f.add(f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 68 48" preserveAspectRatio="none">')
@@ -91,6 +100,8 @@ f = Fig()
 # ================= (a) 記録の段階 =================
 f.rect(16, 16, 984, H - 32, BLUE, "#ffffff", r=14, sw=2)
 f.text(36, 50, "(a) Streaming phase: every second, before the question is known", 22, BLUE, "bold")
+plug(f, 812, 36, GRAY)
+f.text(840, 50, "interchangeable VLM", 15, GRAY)
 
 # 映像の流れ
 SY = 78
@@ -111,15 +122,16 @@ f.text(tq - 128, AY + 20, "question time t<tspan dy=\"4\" font-size=\"0.7em\">q<
 # 左の縦の線: 映像を 2 つのモデルへ
 BUS = 30
 f.line(44, SY + TH / 2, BUS, SY + TH / 2, GRAY, 2)
-f.line(BUS, SY + TH / 2, BUS, 404, GRAY, 2)
+f.line(BUS, SY + TH / 2, BUS, 384, GRAY, 2)
 f.arrow(f"M{BUS},240 H42", GRAY, 2)
-f.arrow(f"M{BUS},404 H42", GRAY, 2)
+f.arrow(f"M{BUS},384 H42", GRAY, 2)
 
 # --- 枝 1: 文章の記録（OneStreamer、変えない） ---
 f.rect(44, 196, 172, 88, BLUE, BLUE_BG, r=10, sw=2)
-f.text(130, 224, "OneStreamer-4B", 18, BLUE, "bold", "middle")
-f.text(130, 246, "writes text memory", 15, DARK, "normal", "middle")
-f.text(130, 268, "32-s window", 15, GRAY, "normal", "middle")
+f.text(130, 226, "VLM", 20, BLUE, "bold", "middle")
+f.text(130, 248, "text-memory writer", 15, DARK, "normal", "middle")
+f.text(130, 270, "sliding window", 15, GRAY, "normal", "middle")
+plug(f, 190, 210, BLUE)
 f.arrow("M216,240 H240", BLUE, 2.5)
 MX, MY, MW, MH = 246, 184, 734, 112
 f.rect(MX, MY, MW, MH, DARK, DARK, r=10, sw=1)
@@ -137,24 +149,32 @@ for j, (t, s) in enumerate(mem):
 f.rect(24, 314, 968, H - 338, ORANGE, ORANGE_BG, r=12, sw=2, dash="7,5")
 f.rect(884, 322, 98, 26, ORANGE, ORANGE, r=13, sw=0)
 f.text(933, 341, "added", 15, "#ffffff", "bold", "middle")
-f.rect(44, 350, 172, 108, ORANGE, "#ffffff", r=10, sw=2)
-f.text(130, 376, "Shot-change", 18, ORANGE, "bold", "middle")
-f.text(130, 397, "selector", 18, ORANGE, "bold", "middle")
-f.text(130, 421, "Qwen3-VL-4B", 15, DARK, "normal", "middle")
-f.text(130, 443, "zero-shot, 32-s window", 15, GRAY, "normal", "middle")
+f.rect(44, 340, 172, 88, ORANGE, "#ffffff", r=10, sw=2)
+f.text(130, 370, "VLM", 20, ORANGE, "bold", "middle")
+f.text(130, 392, "frame selector", 15, DARK, "normal", "middle")
+f.text(130, 414, "zero-shot", 15, GRAY, "normal", "middle")
+plug(f, 190, 354, ORANGE)
+# 選ぶ基準（プロンプトで与える。ベンチマーク・タスクで変える）
+f.rect(44, 452, 172, 126, ORANGE, "#fffaf3", r=10, sw=1.5, dash="5,4")
+f.text(56, 476, "Criterion (prompt)", 15.5, ORANGE, "bold")
+f.text(56, 500, "• shot changes", 15, DARK)
+f.text(66, 519, "(StreamingBench)", 14.5, GRAY)
+f.text(56, 543, "• action frames", 15, DARK)
+f.text(66, 562, "(other tasks), …", 14.5, GRAY)
+f.arrow("M130,452 V432", ORANGE, 2.5)
 
 DY = 362  # 毎秒の判断（1 語）
 f.text(X0, DY - 12, "one word per second", 15, GRAY, style="italic")
-f.arrow(f"M216,{DY + 16} H240", ORANGE, 2.5)
+f.arrow(f"M216,{DY + 16} H240", ORANGE, 2.5)  # 選ぶ VLM → 毎秒の判断
 for i in range(len(SHOTS)):
     first = i == 0
     if i in KEEP:
         f.rect(col(i), DY, TW, 32, ORANGE, "#ffffff" if first else ORANGE, r=6, sw=2)
-        f.text(col(i) + TW / 2, DY + 21, "start" if first else "CHANGE", 14, ORANGE if first else "#ffffff",
+        f.text(col(i) + TW / 2, DY + 21, "start" if first else "KEEP", 14, ORANGE if first else "#ffffff",
                "bold", "middle", F if first else MONO)
     else:
         f.rect(col(i), DY, TW, 32, LIGHT, "#ffffff", r=6, sw=1.5)
-        f.text(col(i) + TW / 2, DY + 21, "NONE", 14, GRAY, "normal", "middle", MONO)
+        f.text(col(i) + TW / 2, DY + 21, "SKIP", 14, GRAY, "normal", "middle", MONO)
 
 # キーフレームの保管（見出しは下に置き、矢印と重ねない）
 BX, BY, BW, BH = 246, 428, 734, 150
@@ -166,8 +186,8 @@ for i in KEEP:
     f.rect(col(i), KY, TW, TH, DARK, "none", r=2, sw=1)
     f.text(col(i) + TW / 2, KY + TH + 20, f"{TIMES[i]} s", 15, DARK, "normal", "middle")
 f.line(BX + 12, BY + 104, BX + BW - 12, BY + 104, "#f3d3b0", 1.5)
-f.text(BX + 16, BY + 132, "Key-frame bank", 17, ORANGE, "bold")
-f.text(BX + BW - 16, BY + 132, "last frame of each CHANGE second, source resolution", 15, GRAY, "normal", "end")
+f.text(BX + 16, BY + 132, "Frame bank", 17, ORANGE, "bold")
+f.text(BX + BW - 16, BY + 132, "frames that meet the criterion, at source resolution", 15, GRAY, "normal", "end")
 
 # ================= (b) 答える段階 =================
 PX = 1016
@@ -193,8 +213,8 @@ f.arrow(f"M{MX + MW},240 H{IX - 2}", BLUE, 2.5)
 
 # キーフレーム
 f.rect(IX, 300, IW, 98, ORANGE, ORANGE_BG, r=8, sw=2)
-f.text(IX + 14, 327, "Key frames", 18, ORANGE, "bold")
-f.text(IX + 14, 351, "all kept frames up to t<tspan dy=\"4\" font-size=\"0.7em\">q</tspan>", 15, DARK)
+f.text(IX + 14, 327, "Selected frames", 18, ORANGE, "bold")
+f.text(IX + 14, 351, "all frames kept up to t<tspan dy=\"4\" font-size=\"0.7em\">q</tspan>", 15, DARK)
 f.text(IX + 14, 374, "replace the recent 16 frames", 15, GRAY)
 f.arrow(f"M{BX + BW},{BY + 50} H1004 V349 H{IX - 2}", ORANGE, 2.5)
 for yy in (196, 296):
@@ -204,8 +224,9 @@ for yy in (196, 296):
 CX = IX + IW / 2
 f.arrow(f"M{CX},416 V442", DARK, 2.5)
 f.rect(IX + 46, 446, IW - 92, 58, DARK, DARK, r=10, sw=1)
-f.text(CX, 472, "OneStreamer-4B", 18, "#ffffff", "bold", "middle")
-f.text(CX, 493, "frozen", 15, "#aab1c2", "normal", "middle")
+f.text(CX, 473, "VLM", 20, "#ffffff", "bold", "middle")
+f.text(CX, 494, "answerer", 15, "#aab1c2", "normal", "middle")
+plug(f, IX + IW - 46 - 26, 456, "#ffffff")
 f.arrow(f"M{CX},506 V530", DARK, 2.5)
 f.rect(IX + 70, 534, IW - 140, 38, GREEN, GREEN, r=19, sw=0)
 f.text(CX, 559, "Answer (option)", 17, "#ffffff", "bold", "middle")
