@@ -1,0 +1,41 @@
+# OneStreamer v2 のスライド 10・11 枚目の図（2026-12-09、たたき台）
+
+12/19 の発表スライド（`20261219___________.pptx`）の 10 枚目（提案手法の全体像）と 11 枚目（タスク別のフレーム選択）の図。林が先輩と話し合って作った図の構成（入力動画 → タスク別フレーム選択 → 画像列、テキストメモリ、質問 → VLM（OneStreamer）→ 回答）はそのままにし、入力動画を実際の Counting の動画に替え、テキストメモリなどの塊をアイコンと中身のある形に描き直した。AI（Claude）が描いたたたき台で、林はまだ確認していない。
+
+| ファイル | 中身 |
+|---|---|
+| `slide10_overview.svg` / `.png` | 10 枚目の全体像（PNG は 1.5 倍、2400 px） |
+| `slide11_detail.svg` / `.png` | 11 枚目のタスク別のフレーム選択（PNG は 1.5 倍、2400 px） |
+| `src/extract_frames.sh` | 動画から図に使うフレームを取り出す |
+| `src/make_figs.py` | 図を作るスクリプト |
+
+## 図の中身と根拠（すべて実データ）
+
+- 動画: StreamingBench Real-Time の `sample_75_real`（講師の解説の途中に映画が差し込まれる）。問は 271 秒の Counting（"How many times in total have movie clips been inserted during this person's explanation so far?"、正解 B = 5）
+- 映画の差し込み（黄色の帯、1〜5）: 林の人手の注釈（`/mnt/HDD18TB/hayashi/data/_annotations/streamingbench_movie_insertions/sample_75_real.json`）の 21–27・50–55・169–199・209–214・230–243 秒
+- 残したフレーム 30 枚（桃色）: `fsel-p1-10` の `select/sample_75_real.json` の `kept_times` のうち 271 秒までのもの。各枚が講師か何回目の差し込みかは、取り出した画像を目で見て付けた（`make_figs.py` の `LAB`）。200.75 秒は講師、209.75 秒は差し込み 4 の映画
+- 直近 16 枚: 255〜270 秒（1 fps）。すべて講師
+- テキストメモリの文: 既存の予測（`merged-recon2-3-4-predictions.jsonl`）のこの問の `memory_text` から 4 行を抜き出し、一部を「…」で省略した
+- 回答: v2（`fsel-p1-10/answer/v2`）は B = 5 で正解、既存（窓 32 秒の記録＋直近 16 枚）は C = 3 で不正解。11 枚目の下の「参考」はこの既存の答え
+- この問は v2 が当たった例。10 本 50 問では v2 29 問・既存 28 問の正解で、差はまだ判断できない（[実験の記録](../../../experiments/2026-12-08-onestreamer-v2-frame-select.md)）。スライドでは例として載せる
+
+## 描き方
+
+- 色はスライドに合わせた: 提案で足した部分は桃色（`#A02A93`）、OneStreamer のままの部分は緑・灰（`#155B50`・`#A9BAC7`）、質問は赤、映画の差し込みは黄色
+- フレーム選択は質問を知らない段階で 1 秒ごとに行うので、桃色の枠と判定の目盛りは質問の線（271 秒）の左で止めた
+- アイコン（文書・写真・チップ）は図形で描いた線画（1 色）
+- フォントは Noto Sans CJK JP と DejaVu Sans Mono
+- 映画のフレームは StreamingBench の動画から取った。スライドには出典（StreamingBench sample_75）を添える
+
+## 作り直すとき
+
+フレームは git で追跡しない場所に取り出す。
+
+```bash
+bash src/extract_frames.sh /tmp/onestreamer-v2-slide-frames
+cd src && python3 make_figs.py /tmp/onestreamer-v2-slide-frames .. && cd ..
+uvx --from cairosvg cairosvg slide10_overview.svg -o slide10_overview.png -s 1.5
+uvx --from cairosvg cairosvg slide11_detail.svg -o slide11_detail.png -s 1.5
+```
+
+2026-12-09 に、フレームを取り出し直して作り直した図が、元の図と画素まで同じになることを確かめた。
