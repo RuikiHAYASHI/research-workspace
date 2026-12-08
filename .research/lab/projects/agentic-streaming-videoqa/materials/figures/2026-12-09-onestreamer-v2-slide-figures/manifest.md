@@ -6,8 +6,10 @@
 |---|---|
 | `slide10_overview.svg` / `.png` | 10 枚目の全体像（PNG は 1.5 倍、2400 px） |
 | `slide11_detail.svg` / `.png` | 11 枚目のタスク別のフレーム選択（PNG は 1.5 倍、2400 px） |
+| `slide10-11.pptx` | 同じ 2 枚を PowerPoint の図形（文字・四角・線・画像）で組んだもの。文字や色をそのまま直せる |
 | `src/extract_frames.sh` | 動画から図に使うフレームを取り出す |
-| `src/make_figs.py` | 図を作るスクリプト |
+| `src/make_figs.py` | 図を作るスクリプト（配置はここで決める） |
+| `src/make_pptx.py` | `make_figs.py` の配置のまま、描く先を PowerPoint にして pptx を作る |
 
 ## 図の中身と根拠（すべて実データ）
 
@@ -27,6 +29,15 @@
 - フォントは Noto Sans CJK JP と DejaVu Sans Mono
 - 映画のフレームは StreamingBench の動画から取った。スライドには出典（StreamingBench sample_75）を添える
 
+## pptx（2026-12-09 追加）
+
+- 発表スライド（`20261219___________.pptx`）を型として読み、10・11 枚目だけを残してタイトル以外を消し、図を描いた。スライドの大きさ・テーマ・レイアウト・フォントは発表スライドと同じなので、10・11 枚目に貼り替えられる。発表スライド自体は変えていない
+- 10 枚目の本文（「回答時に渡すフレームをタスクによってかえるよ」）と、11 枚目の右の 10 枚目の縮小図は消した。スピーカーノートは元のまま
+- 図は幅 33.0 cm（1 px = 0.0206 cm、文字の大きさは px × 0.585 pt）。小さい文字（時刻の目盛り、フレームの秒数）は 7〜8 pt
+- まとまりごとにグループにした（入力動画のフィルム、時間軸と映画の差し込み、残した時刻の目盛り、残したフレーム 30 枚、テキストメモリ、1 秒ごとの判定、直近 16 枚、各アイコン）
+- フレームは幅 640 px で取り出して入れた（SVG・PNG は 320 px）
+- 確かめたこと: XML がすべて整形式で参照先がすべてあること、セクションの一覧に外したスライドの番号が残っていないこと、pptx を読み戻して図形の位置・大きさ・切り抜きを描き直すと SVG 版と同じ配置になること。**PowerPoint・LibreOffice で開いての確認はしていない**（この環境に入っていない）。文字の縦の位置は Noto Sans JP の字形の値から決めたので、少しずれることがある
+
 ## 作り直すとき
 
 フレームは git で追跡しない場所に取り出す。
@@ -36,6 +47,13 @@ bash src/extract_frames.sh /tmp/onestreamer-v2-slide-frames
 cd src && python3 make_figs.py /tmp/onestreamer-v2-slide-frames .. && cd ..
 uvx --from cairosvg cairosvg slide10_overview.svg -o slide10_overview.png -s 1.5
 uvx --from cairosvg cairosvg slide11_detail.svg -o slide11_detail.png -s 1.5
+```
+
+pptx は幅 640 px のフレームで作る。
+
+```bash
+bash src/extract_frames.sh /tmp/onestreamer-v2-slide-frames640 640
+uvx --with python-pptx python src/make_pptx.py <発表スライド.pptx> /tmp/onestreamer-v2-slide-frames640 slide10-11.pptx
 ```
 
 2026-12-09 に、フレームを取り出し直して作り直した図が、元の図と画素まで同じになることを確かめた。
