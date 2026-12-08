@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="622" viewBox="0 0 1400 622">
+<defs>
+<marker id="ah-3b55b8" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#3b55b8"/></marker>
+<marker id="ah-d9730d" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#d9730d"/></marker>
+<marker id="ah-b83227" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#b83227"/></marker>
+<marker id="ah-6b7280" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#6b7280"/></marker>
+<marker id="ah-23272f" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#23272f"/></marker>
+</defs>
+<rect width="1400" height="622" fill="#ffffff"/>
+<rect x="16" y="16" width="984" height="590" rx="14" fill="#ffffff" stroke="#3b55b8" stroke-width="2"/>
+<text x="36" y="50" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" fill="#3b55b8" font-weight="bold" font-style="normal" text-anchor="start">(a) Streaming phase: every second, before the question is known</text>
+<rect x="44" y="78" width="172" height="48" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130" y="99" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#23272f" font-weight="bold" font-style="normal" text-anchor="middle">Video stream</text>
+<text x="130" y="118" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="middle">1-s clip per step</text>
+<svg x="246" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#e7e9ee"/>
+<rect x="24" y="6" width="38" height="24" fill="#ffffff" stroke="#9aa1ad" stroke-width="1"/>
+<line x1="28" y1="12" x2="54" y2="12" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="18" x2="48" y2="18" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="24" x2="51" y2="24" stroke="#9aa1ad" stroke-width="1.6"/>
+<circle cx="14" cy="20" r="6" fill="#5b6475"/>
+<path d="M3,48 Q3,28 14,28 Q25,28 25,48 z" fill="#5b6475"/>
+</svg>
+<rect x="244" y="76" width="72" height="52" rx="3" fill="none" stroke="#d9730d" stroke-width="3"/>
+<svg x="320" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#e7e9ee"/>
+<rect x="24" y="6" width="38" height="24" fill="#ffffff" stroke="#9aa1ad" stroke-width="1"/>
+<line x1="28" y1="12" x2="54" y2="12" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="18" x2="48" y2="18" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="24" x2="51" y2="24" stroke="#9aa1ad" stroke-width="1.6"/>
+<circle cx="14" cy="20" r="6" fill="#5b6475"/>
+<path d="M3,48 Q3,28 14,28 Q25,28 25,48 z" fill="#5b6475"/>
+</svg>
+<svg x="394" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#34465e"/>
+<circle cx="24" cy="22" r="5" fill="#e7b46a"/><circle cx="44" cy="22" r="5" fill="#e7b46a"/>
+<rect x="18" y="28" width="12" height="12" rx="3" fill="#e7b46a"/><rect x="38" y="28" width="12" height="12" rx="3" fill="#e7b46a"/>
+<rect width="68" height="5" fill="#000"/><rect y="43" width="68" height="5" fill="#000"/>
+<rect x="22" y="36" width="24" height="3" fill="#ffffff" opacity="0.9"/>
+</svg>
+<rect x="392" y="76" width="72" height="52" rx="3" fill="none" stroke="#d9730d" stroke-width="3"/>
+<svg x="468" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#5a3b2e"/>
+<path d="M0,40 L22,18 L36,30 L48,20 L68,40 z" fill="#f0d9a8" opacity="0.85"/><circle cx="54" cy="12" r="4" fill="#ffffff"/>
+<rect width="68" height="5" fill="#000"/><rect y="43" width="68" height="5" fill="#000"/>
+<rect x="22" y="36" width="24" height="3" fill="#ffffff" opacity="0.9"/>
+</svg>
+<rect x="466" y="76" width="72" height="52" rx="3" fill="none" stroke="#d9730d" stroke-width="3"/>
+<svg x="542" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#5a3b2e"/>
+<path d="M0,40 L22,18 L36,30 L48,20 L68,40 z" fill="#f0d9a8" opacity="0.85"/><circle cx="54" cy="12" r="4" fill="#ffffff"/>
+<rect width="68" height="5" fill="#000"/><rect y="43" width="68" height="5" fill="#000"/>
+<rect x="22" y="36" width="24" height="3" fill="#ffffff" opacity="0.9"/>
+</svg>
+<svg x="616" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#e7e9ee"/>
+<rect x="24" y="6" width="38" height="24" fill="#ffffff" stroke="#9aa1ad" stroke-width="1"/>
+<line x1="28" y1="12" x2="54" y2="12" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="18" x2="48" y2="18" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="24" x2="51" y2="24" stroke="#9aa1ad" stroke-width="1.6"/>
+<circle cx="14" cy="20" r="6" fill="#5b6475"/>
+<path d="M3,48 Q3,28 14,28 Q25,28 25,48 z" fill="#5b6475"/>
+</svg>
+<rect x="614" y="76" width="72" height="52" rx="3" fill="none" stroke="#d9730d" stroke-width="3"/>
+<svg x="690" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#e7e9ee"/>
+<rect x="24" y="6" width="38" height="24" fill="#ffffff" stroke="#9aa1ad" stroke-width="1"/>
+<line x1="28" y1="12" x2="54" y2="12" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="18" x2="48" y2="18" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="24" x2="51" y2="24" stroke="#9aa1ad" stroke-width="1.6"/>
+<circle cx="14" cy="20" r="6" fill="#5b6475"/>
+<path d="M3,48 Q3,28 14,28 Q25,28 25,48 z" fill="#5b6475"/>
+</svg>
+<svg x="764" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#22463b"/>
+<path d="M14,40 L22,14 L30,40 z M36,40 L46,10 L56,40 z" fill="#9fd3b4"/>
+<rect width="68" height="5" fill="#000"/><rect y="43" width="68" height="5" fill="#000"/>
+<rect x="22" y="36" width="24" height="3" fill="#ffffff" opacity="0.9"/>
+</svg>
+<rect x="762" y="76" width="72" height="52" rx="3" fill="none" stroke="#d9730d" stroke-width="3"/>
+<svg x="838" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#e7e9ee"/>
+<rect x="24" y="6" width="38" height="24" fill="#ffffff" stroke="#9aa1ad" stroke-width="1"/>
+<line x1="28" y1="12" x2="54" y2="12" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="18" x2="48" y2="18" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="24" x2="51" y2="24" stroke="#9aa1ad" stroke-width="1.6"/>
+<circle cx="14" cy="20" r="6" fill="#5b6475"/>
+<path d="M3,48 Q3,28 14,28 Q25,28 25,48 z" fill="#5b6475"/>
+</svg>
+<rect x="836" y="76" width="72" height="52" rx="3" fill="none" stroke="#d9730d" stroke-width="3"/>
+<svg x="912" y="78" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#e7e9ee"/>
+<rect x="24" y="6" width="38" height="24" fill="#ffffff" stroke="#9aa1ad" stroke-width="1"/>
+<line x1="28" y1="12" x2="54" y2="12" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="18" x2="48" y2="18" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="24" x2="51" y2="24" stroke="#9aa1ad" stroke-width="1.6"/>
+<circle cx="14" cy="20" r="6" fill="#5b6475"/>
+<path d="M3,48 Q3,28 14,28 Q25,28 25,48 z" fill="#5b6475"/>
+</svg>
+<path d="M246,144 H984" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#ah-6b7280)"/>
+<text x="246" y="164" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">0 s</text>
+<line x1="990" y1="70" x2="990" y2="148" stroke="#b83227" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="862" y="164" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#b83227" font-weight="bold" font-style="normal" text-anchor="start">question time t<tspan dy="4" font-size="0.7em">q</tspan></text>
+<line x1="44" y1="102.0" x2="30" y2="102.0" stroke="#6b7280" stroke-width="2"/>
+<line x1="30" y1="102.0" x2="30" y2="404" stroke="#6b7280" stroke-width="2"/>
+<path d="M30,240 H42" fill="none" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-6b7280)"/>
+<path d="M30,404 H42" fill="none" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-6b7280)"/>
+<rect x="44" y="196" width="172" height="88" rx="10" fill="#f3f5fc" stroke="#3b55b8" stroke-width="2"/>
+<text x="130" y="224" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#3b55b8" font-weight="bold" font-style="normal" text-anchor="middle">OneStreamer-4B</text>
+<text x="130" y="246" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="middle">writes text memory</text>
+<text x="130" y="268" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="middle">32-s window</text>
+<path d="M216,240 H240" fill="none" stroke="#3b55b8" stroke-width="2.5" marker-end="url(#ah-3b55b8)"/>
+<rect x="246" y="184" width="734" height="112" rx="10" fill="#23272f" stroke="#23272f" stroke-width="1"/>
+<text x="262" y="210" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start">Text memory</text>
+<text x="964" y="210" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#aab1c2" font-weight="normal" font-style="normal" text-anchor="end">timestamped sentences, kept to the end</text>
+<text x="262" y="238" font-family="DejaVu Sans Mono, monospace" font-size="14.5" fill="#f2c36b" font-weight="bold" font-style="normal" text-anchor="start">0–83 s</text>
+<text x="374" y="238" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#e5e7eb" font-weight="normal" font-style="normal" text-anchor="start">A lecturer explains a film in front of a whiteboard.</text>
+<text x="262" y="260" font-family="DejaVu Sans Mono, monospace" font-size="14.5" fill="#f2c36b" font-weight="bold" font-style="normal" text-anchor="start">84–130 s</text>
+<text x="374" y="260" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#e5e7eb" font-weight="normal" font-style="normal" text-anchor="start">A film scene is shown: two people talk, then a landscape.</text>
+<text x="262" y="282" font-family="DejaVu Sans Mono, monospace" font-size="14.5" fill="#f2c36b" font-weight="bold" font-style="normal" text-anchor="start">131–204 s</text>
+<text x="374" y="282" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#e5e7eb" font-weight="normal" font-style="normal" text-anchor="start">The lecturer continues the explanation. …</text>
+<rect x="24" y="314" width="968" height="284" rx="12" fill="#fff6ec" stroke="#d9730d" stroke-width="2" stroke-dasharray="7,5"/>
+<rect x="884" y="322" width="98" height="26" rx="13" fill="#d9730d" stroke="#d9730d" stroke-width="0"/>
+<text x="933" y="341" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="middle">added</text>
+<rect x="44" y="350" width="172" height="108" rx="10" fill="#ffffff" stroke="#d9730d" stroke-width="2"/>
+<text x="130" y="376" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#d9730d" font-weight="bold" font-style="normal" text-anchor="middle">Shot-change</text>
+<text x="130" y="397" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#d9730d" font-weight="bold" font-style="normal" text-anchor="middle">selector</text>
+<text x="130" y="421" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="middle">Qwen3-VL-4B</text>
+<text x="130" y="443" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="middle">zero-shot, 32-s window</text>
+<text x="246" y="350" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">one word per second</text>
+<path d="M216,378 H240" fill="none" stroke="#d9730d" stroke-width="2.5" marker-end="url(#ah-d9730d)"/>
+<rect x="246" y="362" width="68" height="32" rx="6" fill="#ffffff" stroke="#d9730d" stroke-width="2"/>
+<text x="280.0" y="383" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#d9730d" font-weight="bold" font-style="normal" text-anchor="middle">start</text>
+<rect x="320" y="362" width="68" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="354.0" y="383" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="middle">NONE</text>
+<rect x="394" y="362" width="68" height="32" rx="6" fill="#d9730d" stroke="#d9730d" stroke-width="2"/>
+<text x="428.0" y="383" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="middle">CHANGE</text>
+<rect x="468" y="362" width="68" height="32" rx="6" fill="#d9730d" stroke="#d9730d" stroke-width="2"/>
+<text x="502.0" y="383" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="middle">CHANGE</text>
+<rect x="542" y="362" width="68" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="576.0" y="383" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="middle">NONE</text>
+<rect x="616" y="362" width="68" height="32" rx="6" fill="#d9730d" stroke="#d9730d" stroke-width="2"/>
+<text x="650.0" y="383" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="middle">CHANGE</text>
+<rect x="690" y="362" width="68" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="724.0" y="383" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="middle">NONE</text>
+<rect x="764" y="362" width="68" height="32" rx="6" fill="#d9730d" stroke="#d9730d" stroke-width="2"/>
+<text x="798.0" y="383" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="middle">CHANGE</text>
+<rect x="838" y="362" width="68" height="32" rx="6" fill="#d9730d" stroke="#d9730d" stroke-width="2"/>
+<text x="872.0" y="383" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="middle">CHANGE</text>
+<rect x="912" y="362" width="68" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="946.0" y="383" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="middle">NONE</text>
+<rect x="246" y="428" width="734" height="150" rx="10" fill="#ffffff" stroke="#d9730d" stroke-width="2"/>
+<path d="M280.0,396 V440" fill="none" stroke="#d9730d" stroke-width="2" marker-end="url(#ah-d9730d)"/>
+<svg x="246" y="444" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#e7e9ee"/>
+<rect x="24" y="6" width="38" height="24" fill="#ffffff" stroke="#9aa1ad" stroke-width="1"/>
+<line x1="28" y1="12" x2="54" y2="12" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="18" x2="48" y2="18" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="24" x2="51" y2="24" stroke="#9aa1ad" stroke-width="1.6"/>
+<circle cx="14" cy="20" r="6" fill="#5b6475"/>
+<path d="M3,48 Q3,28 14,28 Q25,28 25,48 z" fill="#5b6475"/>
+</svg>
+<rect x="246" y="444" width="68" height="48" rx="2" fill="none" stroke="#23272f" stroke-width="1"/>
+<text x="280.0" y="512" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="middle">0 s</text>
+<path d="M428.0,396 V440" fill="none" stroke="#d9730d" stroke-width="2" marker-end="url(#ah-d9730d)"/>
+<svg x="394" y="444" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#34465e"/>
+<circle cx="24" cy="22" r="5" fill="#e7b46a"/><circle cx="44" cy="22" r="5" fill="#e7b46a"/>
+<rect x="18" y="28" width="12" height="12" rx="3" fill="#e7b46a"/><rect x="38" y="28" width="12" height="12" rx="3" fill="#e7b46a"/>
+<rect width="68" height="5" fill="#000"/><rect y="43" width="68" height="5" fill="#000"/>
+<rect x="22" y="36" width="24" height="3" fill="#ffffff" opacity="0.9"/>
+</svg>
+<rect x="394" y="444" width="68" height="48" rx="2" fill="none" stroke="#23272f" stroke-width="1"/>
+<text x="428.0" y="512" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="middle">84 s</text>
+<path d="M502.0,396 V440" fill="none" stroke="#d9730d" stroke-width="2" marker-end="url(#ah-d9730d)"/>
+<svg x="468" y="444" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#5a3b2e"/>
+<path d="M0,40 L22,18 L36,30 L48,20 L68,40 z" fill="#f0d9a8" opacity="0.85"/><circle cx="54" cy="12" r="4" fill="#ffffff"/>
+<rect width="68" height="5" fill="#000"/><rect y="43" width="68" height="5" fill="#000"/>
+<rect x="22" y="36" width="24" height="3" fill="#ffffff" opacity="0.9"/>
+</svg>
+<rect x="468" y="444" width="68" height="48" rx="2" fill="none" stroke="#23272f" stroke-width="1"/>
+<text x="502.0" y="512" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="middle">97 s</text>
+<path d="M650.0,396 V440" fill="none" stroke="#d9730d" stroke-width="2" marker-end="url(#ah-d9730d)"/>
+<svg x="616" y="444" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#e7e9ee"/>
+<rect x="24" y="6" width="38" height="24" fill="#ffffff" stroke="#9aa1ad" stroke-width="1"/>
+<line x1="28" y1="12" x2="54" y2="12" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="18" x2="48" y2="18" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="24" x2="51" y2="24" stroke="#9aa1ad" stroke-width="1.6"/>
+<circle cx="14" cy="20" r="6" fill="#5b6475"/>
+<path d="M3,48 Q3,28 14,28 Q25,28 25,48 z" fill="#5b6475"/>
+</svg>
+<rect x="616" y="444" width="68" height="48" rx="2" fill="none" stroke="#23272f" stroke-width="1"/>
+<text x="650.0" y="512" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="middle">131 s</text>
+<path d="M798.0,396 V440" fill="none" stroke="#d9730d" stroke-width="2" marker-end="url(#ah-d9730d)"/>
+<svg x="764" y="444" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#22463b"/>
+<path d="M14,40 L22,14 L30,40 z M36,40 L46,10 L56,40 z" fill="#9fd3b4"/>
+<rect width="68" height="5" fill="#000"/><rect y="43" width="68" height="5" fill="#000"/>
+<rect x="22" y="36" width="24" height="3" fill="#ffffff" opacity="0.9"/>
+</svg>
+<rect x="764" y="444" width="68" height="48" rx="2" fill="none" stroke="#23272f" stroke-width="1"/>
+<text x="798.0" y="512" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="middle">205 s</text>
+<path d="M872.0,396 V440" fill="none" stroke="#d9730d" stroke-width="2" marker-end="url(#ah-d9730d)"/>
+<svg x="838" y="444" width="68" height="48" viewBox="0 0 68 48" preserveAspectRatio="none">
+<rect width="68" height="48" fill="#e7e9ee"/>
+<rect x="24" y="6" width="38" height="24" fill="#ffffff" stroke="#9aa1ad" stroke-width="1"/>
+<line x1="28" y1="12" x2="54" y2="12" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="18" x2="48" y2="18" stroke="#9aa1ad" stroke-width="1.6"/>
+<line x1="28" y1="24" x2="51" y2="24" stroke="#9aa1ad" stroke-width="1.6"/>
+<circle cx="14" cy="20" r="6" fill="#5b6475"/>
+<path d="M3,48 Q3,28 14,28 Q25,28 25,48 z" fill="#5b6475"/>
+</svg>
+<rect x="838" y="444" width="68" height="48" rx="2" fill="none" stroke="#23272f" stroke-width="1"/>
+<text x="872.0" y="512" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="middle">236 s</text>
+<line x1="258" y1="532" x2="968" y2="532" stroke="#f3d3b0" stroke-width="1.5"/>
+<text x="262" y="560" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#d9730d" font-weight="bold" font-style="normal" text-anchor="start">Key-frame bank</text>
+<text x="964" y="560" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end">last frame of each CHANGE second, source resolution</text>
+<rect x="1016" y="16" width="368" height="590" rx="14" fill="#ffffff" stroke="#b83227" stroke-width="2"/>
+<text x="1036" y="50" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" fill="#b83227" font-weight="bold" font-style="normal" text-anchor="start">(b) Answering at t<tspan dy="4" font-size="0.7em">q</tspan></text>
+<rect x="1028" y="68" width="344" height="346" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="1038" y="90" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" fill="#6b7280" font-weight="bold" font-style="normal" text-anchor="start">Input</text>
+<rect x="1034" y="100" width="332" height="80" rx="8" fill="#fdf2f0" stroke="#b83227" stroke-width="2"/>
+<text x="1048" y="125" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#b83227" font-weight="bold" font-style="normal" text-anchor="start">Question</text>
+<text x="1048" y="149" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="italic" text-anchor="start">e.g., “How many film scenes have</text>
+<text x="1048" y="168" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="italic" text-anchor="start">been inserted so far?”</text>
+<rect x="1034" y="200" width="332" height="80" rx="8" fill="#f3f5fc" stroke="#3b55b8" stroke-width="2"/>
+<text x="1048" y="226" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#3b55b8" font-weight="bold" font-style="normal" text-anchor="start">Text memory</text>
+<text x="1048" y="249" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="start">all entries up to t<tspan dy="4" font-size="0.7em">q</tspan></text>
+<text x="1048" y="269" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">(unchanged)</text>
+<path d="M980,240 H1032" fill="none" stroke="#3b55b8" stroke-width="2.5" marker-end="url(#ah-3b55b8)"/>
+<rect x="1034" y="300" width="332" height="98" rx="8" fill="#fff6ec" stroke="#d9730d" stroke-width="2"/>
+<text x="1048" y="327" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#d9730d" font-weight="bold" font-style="normal" text-anchor="start">Key frames</text>
+<text x="1048" y="351" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#23272f" font-weight="normal" font-style="normal" text-anchor="start">all kept frames up to t<tspan dy="4" font-size="0.7em">q</tspan></text>
+<text x="1048" y="374" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">replace the recent 16 frames</text>
+<path d="M980,478 H1004 V349 H1032" fill="none" stroke="#d9730d" stroke-width="2.5" marker-end="url(#ah-d9730d)"/>
+<text x="1200.0" y="196" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#6b7280" font-weight="bold" font-style="normal" text-anchor="middle">+</text>
+<text x="1200.0" y="296" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#6b7280" font-weight="bold" font-style="normal" text-anchor="middle">+</text>
+<path d="M1200.0,416 V442" fill="none" stroke="#23272f" stroke-width="2.5" marker-end="url(#ah-23272f)"/>
+<rect x="1080" y="446" width="240" height="58" rx="10" fill="#23272f" stroke="#23272f" stroke-width="1"/>
+<text x="1200.0" y="472" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="middle">OneStreamer-4B</text>
+<text x="1200.0" y="493" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#aab1c2" font-weight="normal" font-style="normal" text-anchor="middle">frozen</text>
+<path d="M1200.0,506 V530" fill="none" stroke="#23272f" stroke-width="2.5" marker-end="url(#ah-23272f)"/>
+<rect x="1104" y="534" width="192" height="38" rx="19" fill="#2f8f63" stroke="#2f8f63" stroke-width="0"/>
+<text x="1200.0" y="559" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="middle">Answer (option)</text>
+<text x="1200.0" y="594" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14.5" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="middle">Other question types: recent 16 frames</text>
+</svg>
