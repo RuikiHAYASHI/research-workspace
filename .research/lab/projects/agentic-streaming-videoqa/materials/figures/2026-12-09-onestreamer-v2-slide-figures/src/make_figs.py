@@ -57,9 +57,10 @@ class Fig:
         d = f' stroke-dasharray="{dash}"' if dash else ""
         self.add(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="{sw}" opacity="{op}"{m}{d}/>')
 
-    def p(self, d, c=DARK, sw=2, fill="none", arrow=False, op=1):
+    def p(self, d, c=DARK, sw=2, fill="none", arrow=False, op=1, dash=None):
         m = f' marker-end="url(#a{c[1:]})"' if arrow else ""
         o = f' opacity="{op}"' if op != 1 else ""
+        o += f' stroke-dasharray="{dash}"' if dash else ""
         self.add(f'<path d="{d}" fill="{fill}" stroke="{c}" stroke-width="{sw}"{o}{m}/>')
 
     def group(self, name):

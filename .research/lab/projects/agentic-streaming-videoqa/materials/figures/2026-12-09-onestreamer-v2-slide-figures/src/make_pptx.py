@@ -158,12 +158,12 @@ class PptxFig(mf.Fig):
         set_line(cn, c, sw * self.k, dash=dash, arrow=arrow, op=op)
         return cn
 
-    def p(self, d, c=mf.DARK, sw=2, fill="none", arrow=False, op=1):
+    def p(self, d, c=mf.DARK, sw=2, fill="none", arrow=False, op=1, dash=None):
         subs = parse_path(d)
         for j, sub in enumerate(subs):
             pts, last = sub["pts"], (j == len(subs) - 1)
             if len(pts) == 2 and not sub["closed"]:
-                self.l(*pts[0], *pts[1], c=c, sw=sw, arrow=arrow and last, op=op)
+                self.l(*pts[0], *pts[1], c=c, sw=sw, arrow=arrow and last, op=op, dash=dash)
                 continue
             fb = self.shapes.build_freeform(self.X(pts[0][0]), self.Y(pts[0][1]), scale=1.0)
             fb.add_line_segments([(self.X(px), self.Y(py)) for px, py in pts[1:]], close=sub["closed"])
@@ -173,7 +173,7 @@ class PptxFig(mf.Fig):
                 sh.fill.background()
             else:
                 sh.fill.solid(); sh.fill.fore_color.rgb = rgb(fill)
-            set_line(sh, c, sw * self.k, arrow=arrow and last, op=op)
+            set_line(sh, c, sw * self.k, dash=dash, arrow=arrow and last, op=op)
 
     # ---- 画像（枠いっぱいに切り抜く）----
     def img(self, x, y, w, h, path, op=1, border=None):

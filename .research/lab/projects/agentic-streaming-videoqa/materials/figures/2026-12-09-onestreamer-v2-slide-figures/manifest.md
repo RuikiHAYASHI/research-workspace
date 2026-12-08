@@ -12,6 +12,8 @@
 | `src/make_pptx.py` | `make_figs.py` の配置のまま、描く先を PowerPoint にして pptx を作る |
 | `slide10_v2.svg` / `.png`、`slide10-v2.pptx` | 10 枚目の 2 版（林が作り直した 10 枚目をもとに描き直したもの）。下の「10 枚目の 2 版」 |
 | `src/make_slide10_v2.py` | 10 枚目の 2 版を作るスクリプト（SVG と pptx の両方） |
+| `slide10_v3.svg` / `.png`、`slide10-v3.pptx` | 10 枚目の 3 版（下の答える段階を左右対称に並べ直したもの）。下の「10 枚目の 3 版」 |
+| `src/make_slide10_v3.py` | 10 枚目の 3 版を作るスクリプト（SVG と pptx の両方、位置の一覧も出す） |
 
 ## 図の中身と根拠（すべて実データ）
 
@@ -51,6 +53,26 @@
 - フィルムの各フレームは、20 秒ごとの区間の真ん中（10, 30, …, 270 秒）。動画は `/mnt/HDD18TB/hayashi/data/StreamingBench/videos/sample_75_real.mp4`
 - 確かめたこと: 1 版と同じ（XML・参照先・セクション、読み戻しの配置）。PowerPoint で開いての確認はしていない
 
+## 10 枚目の 3 版（2026-12-09）
+
+林が 2 版をもとに 10 枚目を直した（捨てるマークをゴミ箱のアイコンにし、左から 1・2・5・6・7・8・14 枚目に付けた。質問の赤い破線を、下の列の 14 枚目の右端の時刻から枠の上を通して下ろした。下はテキストメモリ → VLM ← 質問、VLM → 回答）。下（答える段階）が右に寄ってバランスが悪いので、並べ直してほしいという林の指示で直した。上半分はスクリーンショットから測った林の版のまま。
+
+- 下の 4 つを、桃色の枠の中心（左から 15.74 cm）を軸に左右対称にした。画像列は枠の下の中心からまっすぐ VLM へ下ろす
+- テキストメモリと質問の箱を同じ大きさにし、VLM からの間隔をそろえた。質問の箱は中身（? の丸と「質問」）を中央に置いた
+- 質問の破線は、質問の時刻から下りて、右から質問の箱へ入る（1 回曲がる）
+- 回答は VLM の真下。枠 → VLM と VLM → 回答の矢印の長さをそろえた
+- ゴミ箱と ? の丸は、林のアイコンに近い形を図形で描いた（林のスライドではアイコンを使っている）
+- 確かめたこと: 2 版と同じ。PowerPoint で開いての確認はしていない
+
+林のスライドの図形を動かすときの位置（PowerPoint の「サイズと位置」の値。スライドの左上から）:
+
+| 図形 | 左（cm） | 上（cm） | 幅（cm） | 高さ（cm） |
+|---|---|---|---|---|
+| VLM（答える） | 14.54 | 12.33 | 2.39 | 1.36 |
+| テキストメモリの箱 | 7.28 | 12.33 | 5.53 | 1.36 |
+| 質問の箱 | 18.67 | 12.33 | 5.53 | 1.36 |
+| 回答の箱 | 13.47 | 15.15 | 4.54 | 1.36 |
+
 ## 作り直すとき
 
 フレームは git で追跡しない場所に取り出す。
@@ -75,6 +97,14 @@ uvx --with python-pptx python src/make_pptx.py <発表スライド.pptx> /tmp/on
 python3 src/make_slide10_v2.py svg /tmp/onestreamer-v2-slide-frames .
 uvx --from cairosvg cairosvg slide10_v2.svg -o slide10_v2.png -s 1.5
 uvx --with python-pptx python src/make_slide10_v2.py pptx <発表スライド.pptx> /tmp/onestreamer-v2-slide-frames640 slide10-v2.pptx
+```
+
+10 枚目の 3 版（最後の引数に位置の一覧の出力先を渡す）:
+
+```bash
+python3 src/make_slide10_v3.py svg /tmp/onestreamer-v2-slide-frames .
+uvx --from cairosvg cairosvg slide10_v3.svg -o slide10_v3.png -s 1.5
+uvx --with python-pptx python src/make_slide10_v3.py pptx <発表スライド.pptx> /tmp/onestreamer-v2-slide-frames640 slide10-v3.pptx /tmp/layout.md
 ```
 
 2026-12-09 に、フレームを取り出し直して作り直した図が、元の図と画素まで同じになることを確かめた。
