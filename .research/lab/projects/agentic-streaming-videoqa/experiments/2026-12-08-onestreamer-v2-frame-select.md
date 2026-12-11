@@ -93,3 +93,7 @@ tags: [onestreamer, streamingbench, counting, frame-select]
 - 映画以外の so far の 2 問: v2 0 / 既存 1
 - OOM 23 問: sample_73（4 問）・95（3 問）・99（3 問）ほか。今回は入力 12.2 万トークン（sample_122、66 枚）から OOM（OOM でない最大は 11.9 万、reserved の最大 48,022 MiB）。10 本のときは 14.6 万から。同じ GPU にほかの job が載っていたかは記録していない
 - GPU メモリ（v2）: 中央値 14,808 MiB、最大 37,959 MiB。答える時間は中央値 6.6 秒、最大 67.8 秒。baseline16 は最大 17,712 MiB・中央値 9.8 秒
+
+## まとめ（2026-12-11）
+
+- 設定の差分、OOM の境目、定量的な結果、うまくいった例・いかなかった例、Counting から分かったこと、OVO-Bench REC の正答率は [結果のまとめ](2026-12-11-onestreamer-v2-results-summary.md) に書いた
