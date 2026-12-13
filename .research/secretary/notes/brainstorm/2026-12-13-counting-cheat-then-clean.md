@@ -216,27 +216,33 @@ tags: [brainstorm, research, counting, streamingbench, onestreamer-v2, cheat-ana
 
 ### プロンプトの案（AI、未承認）
 
+林（2026-12-13）: Qwen の役割とやるべきことを最初に示した方がよい。それを受けて、役割と作業を先頭に置き、そのあとに動画の説明と判定の基準を書く形に直した（第 2 案）。
+
 ```text
-This frame comes from a film-studies lecture video. In the lecture, a man explains film techniques in front of a whiteboard on an easel. Clips from movies are sometimes inserted into the lecture. In an inserted movie clip, the movie scene usually fills the frame, often with black bars at the top and bottom, and the movie title and year (for example, "Titanic (1997)") appear as a small caption at the bottom of the screen.
+You are a frame classifier. Your task is to look at a single frame from a lecture video and decide whether the frame is part of a movie clip inserted into the lecture. Answer with only yes or no.
 
-Is this frame part of an inserted movie clip?
-- Answer yes if the frame shows a scene from a movie.
-- Answer no if the frame shows the man explaining in front of the whiteboard (even if a movie title is written on the whiteboard), or any other material that is not a movie scene, such as a diagram, a photo, a note, a text card, a demonstration video, a software screen, or a black or blank frame.
+About the video: it is a film-studies lecture. A man explains film techniques in front of a whiteboard on an easel. Clips from movies are sometimes inserted into the lecture. In an inserted movie clip, the movie scene usually fills the frame, often with black bars at the top and bottom, and the movie title and year (for example, "Titanic (1997)") appear as a small caption at the bottom of the screen.
 
-Answer with only yes or no.
+Answer yes if the frame shows a scene from a movie.
+Answer no if the frame shows the man explaining in front of the whiteboard (even if a movie title is written on the whiteboard), or any other material that is not a movie scene, such as a diagram, a photo, a note, a text card, a demonstration video, a software screen, or a black or blank frame.
+
+Is this frame part of an inserted movie clip? Answer yes or no.
 ```
 
 日本語訳:
 
 ```text
-このフレームは映画学の講義動画の 1 枚です。講義では、男性がイーゼルに載せたホワイトボードの前で映画の技法を解説します。講義の途中に、映画のクリップがときどき差し込まれます。差し込まれた映画のクリップでは、映画の場面が画面いっぱいに映り、上下に黒い帯があることが多く、画面の下に小さな字幕で作品名と年（例: "Titanic (1997)"）が出ます。
+あなたはフレームの分類器です。あなたの作業は、講義動画の 1 枚のフレームを見て、そのフレームが講義に差し込まれた映画のクリップの一部かどうかを判定することです。yes か no だけで答えてください。
 
-このフレームは、差し込まれた映画のクリップの一部ですか？
-- 映画の場面が映っていれば yes と答えてください。
-- ホワイトボードの前で男性が解説している場面（ホワイトボードに映画の題名が書かれていても）、または映画の場面ではないもの（図、写真、メモ、文字だけのカード、実演の映像、ソフトウェアの画面、黒い画面や何も映っていない画面）なら no と答えてください。
+動画について: 映画学の講義です。男性がイーゼルに載せたホワイトボードの前で映画の技法を解説します。講義の途中に、映画のクリップがときどき差し込まれます。差し込まれた映画のクリップでは、映画の場面が画面いっぱいに映り、上下に黒い帯があることが多く、画面の下に小さな字幕で作品名と年（例: "Titanic (1997)"）が出ます。
 
-yes か no だけで答えてください。
+映画の場面が映っていれば yes と答えてください。
+ホワイトボードの前で男性が解説している場面（ホワイトボードに映画の題名が書かれていても）、または映画の場面ではないもの（図、写真、メモ、文字だけのカード、実演の映像、ソフトウェアの画面、黒い画面や何も映っていない画面）なら no と答えてください。
+
+このフレームは、差し込まれた映画のクリップの一部ですか？ yes か no で答えてください。
 ```
+
+- 入れ方の案: 1 段落目（役割と作業）を system、2 段落目以降を画像のあとの user の文にする
 
 ## 未解決
 
