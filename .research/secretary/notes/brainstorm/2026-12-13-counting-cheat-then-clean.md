@@ -385,6 +385,7 @@ AI の考え（未決）: Counting に特化した形を先にする。
 
 ## 関連
 
+- [spec: チートありの Counting、1 秒 1 枚の yes / no（draft、2026-12-13）](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-13-streamingbench-counting-movie-yesno-spec.md)
 - [2026-12-11 MTG 議事録](../../../lab/projects/agentic-streaming-videoqa/meetings/2026-12-11-mtg.md)
 - [Counting のフレームのキューの壁打ち（12/02〜05）](2026-12-02-counting-frame-queue-plan.md)
 - [OneStreamer v2 の結果のまとめ](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-11-onestreamer-v2-results-summary.md)
