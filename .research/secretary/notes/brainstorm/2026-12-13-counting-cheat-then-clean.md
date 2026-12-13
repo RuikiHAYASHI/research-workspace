@@ -269,6 +269,30 @@ Is this frame part of an inserted movie clip? Answer yes or no.
 
 決定（林、2026-12-13）: 数がちょうど 2 つの選択肢の真ん中に来たときは、一旦小さい方を選ぶ（v2 が大きい方へずれた傾向と逆向きにしておく、AI の案）。真ん中だった問には印を付けて記録する。
 
+### モジュールの置き場所の案（AI、2026-12-13、未承認）
+
+12/11 の「差し替えられるモジュール単位にし、AI の変更は diff で確かめる」に合わせ、判定・数える・答えるを別のファイルにする。差し替える判定は 1 つのフォルダにまとめ、名前で選ぶ。
+
+```text
+repro/movie_count/              （新しい枝 exp/movie-count、exp/frame-select から切る）
+  judges/
+    base.py          判定の約束: (動画, 秒の並び) → 秒ごとの yes / no と生の出力
+    qwen_yesno.py    今回の判定（Qwen3-VL-4B、プロンプト第 2 案 = p2）
+    __init__.py      名前 → 判定の登録表（"qwen_yesno": ...）
+  frames.py          1 秒 1 枚の読み出し（どの判定でも共通）
+  count.py           数える: no → yes の秒、質問の時刻までの回数
+  answer.py          答える: 一番近い選択肢、真ん中なら小さい方
+  run_judge.py       GPU: --judge qwen_yesno --prompt p2 --videos annot10 → <run-id>/judge/<動画>.json
+  run_answer.py      GPU なし: 判定の結果 → 数える → 答える → <run-id>/answers.jsonl
+  evaluate.py        10 本の照合
+  run.sh             起動（v2 の run.sh と同じ形）
+```
+
+- 判定を足すときの diff は「judges/ にファイルが 1 つ増え、登録表に 1 行増える」だけになるはず。count.py・answer.py が変わっていたらおかしい
+- 判定（GPU）と数える・答える（GPU なし）の実行を分ける。数え方や答え方を変えても GPU を回し直さなくてよい
+- 「N 秒続いたら」の条件は、必要になったら判定と数えるの間に別の部品として足す（今は作らない）
+- v2 の common.py（193 問の読み込み・10 本の一覧・注釈の場所・振り分け）は import して使い、v2 のファイルは変えない
+
 ## 未解決
 
 - チートありで最強を目指す根拠（先輩に確認中。林の推測は上の「オラクルな結果を知る」だが未定）
