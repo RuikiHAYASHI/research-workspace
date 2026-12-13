@@ -165,6 +165,7 @@ tests/
 - 出力は 143 のリポジトリの `outputs/<日時>/` に書き、終わったら 139 のリポジトリの `outputs/` に rsync で戻す
 
 - 追記 1 の実行（2026-12-13）: 143 で `c4` を 10 本回した（43/50）。143 と 139 の一致は `p2` の sample_75 で 397/397。結果は [実験の記録](../experiments/2026-12-13-streamingbench-counting-caption-prompt-c4-annot10.md)
+- 追記 2 の実行（2026-12-13）: 143 で `m1`〜`m4` を 10 本ずつ回した（`92f0861`）。m1 44/50、m2 41/50、m3 45/50、m4 46/50。結果は [実験の記録](../experiments/2026-12-13-streamingbench-counting-movie-prompts-m1-m4-annot10.md)
 
 ## 追記 2: 映画であることを理解させるプロンプト 4 案を比べる（林が承認 2026-12-13）
 
