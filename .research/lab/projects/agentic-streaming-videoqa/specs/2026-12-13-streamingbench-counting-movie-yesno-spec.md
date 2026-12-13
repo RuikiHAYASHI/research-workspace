@@ -164,6 +164,8 @@ tests/
 - **回す順**: `tests/check_core.py` → 143 で `p2` を 1 本（sample_75）回し、139 の結果と秒ごとに一致するかを見る → `c4` を 10 本、GPU 3 枚に分けて回す。`p2` が 139 とずれたら、比べられるように `p2` も 143 で 10 本回す
 - 出力は 143 のリポジトリの `outputs/<日時>/` に書き、終わったら 139 のリポジトリの `outputs/` に rsync で戻す
 
+- 追記 1 の実行（2026-12-13）: 143 で `c4` を 10 本回した（43/50）。143 と 139 の一致は `p2` の sample_75 で 397/397。結果は [実験の記録](../experiments/2026-12-13-streamingbench-counting-caption-prompt-c4-annot10.md)
+
 ## 関連
 
 - [壁打ちメモ（2026-12-13）](../../../../secretary/notes/brainstorm/2026-12-13-counting-cheat-then-clean.md)
