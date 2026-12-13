@@ -2,7 +2,7 @@
 date: 2026-12-13
 project: agentic-streaming-videoqa
 type: experiment-spec
-status: approved
+status: implemented
 topic: チートありの Counting。StreamingBench Real-Time の映画の差し込みの問（170 問、まず注釈のある 10 本・50 問）を、1 秒 1 枚の yes / no 判定（Qwen3-VL-4B-Instruct）→ no → yes の回数 → 一番近い選択肢で答える。OneStreamer を介さない新しいリポジトリで作る
 ---
 
@@ -145,6 +145,12 @@ tests/
 1. 生の出力が yes / no でないときは no として扱い、数を記録する（§4.3）
 2. 使う秒は k < 質問の時刻（質問の時刻ちょうどのフレームは使わない）。フレームは各秒の頭の 1 枚（§4.3）
 3. 画像の上限 100,352 画素（1280×720 は 416×224）（§4.3）
+
+## 実装と実行の記録（2026-12-13）
+
+- 実装: リポジトリの `main`（`3fe1a05`、`2192a07`）。`tests/check_core.py` と smoke（sample_72 の最初の 60 秒、入力 416×224、yes / no 以外 0）が通った
+- 10 本の実行: GPU 0・1 に 5 本ずつ（GPU 1 が途中で空いたため）。結果は [実験の記録](../experiments/2026-12-13-streamingbench-counting-movie-yesno-annot10.md)
+- 170 問は未実行（§7 のとおり林と決めてから）
 
 ## 関連
 
