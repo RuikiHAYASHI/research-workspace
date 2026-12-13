@@ -333,6 +333,34 @@ AI の考え: 賛成。
 - 後から統合できるようにするための条件: 振り分け（質問 → 経路の名前、今は「映画の差し込みの問か」）と、数える経路の入口（動画・質問の時刻・選択肢 → 答えと記録）を、OneStreamer の local_runner.py から呼べる形にしておく。統合のときは local_runner.py に、この 2 つを呼ぶ数行を足すだけになる
 - 全体の点: 86.28 の実行の予測のうち対象の問の答えを置き換えて計算する
 
+林（2026-12-13）: リポジトリ `/mnt/HDD18TB/hayashi/2026_12_hayashi_streamingbench_counting` を作って clone した（GitHub の tamaki-lab、まだ commit なし）。上の「モジュールの置き場所の案」（OneStreamer の作業コピーの repro/ の下）は、このリポジトリに置き換える。
+
+### リポジトリの中の置き方の案（AI、2026-12-13、未承認）
+
+```text
+2026_12_hayashi_streamingbench_counting/
+  README.md
+  .gitignore                outputs/、configs/paths.yaml、__pycache__
+  configs/paths.example.yaml  86.28 の予測ファイル・動画・注釈・モデルの場所（paths.yaml は手元だけ）
+  sbcount/                  統合のときに OneStreamer から import する部分
+    questions.py            問の読み込み（86.28 の予測ファイルの Counting 193 問）
+    route.py                振り分け: 質問 → 経路の名前（今は映画の差し込みの問か）
+    frames.py               1 秒 1 枚の読み出し（OneStreamer と同じ時刻の取り方）
+    judges/                 差し替える判定（base.py・qwen_yesno.py・登録表の __init__.py）
+    count.py                no → yes の回数
+    answer.py               一番近い選択肢（真ん中なら小さい方）
+    pipeline.py             入口: (動画, 質問の時刻, 選択肢) → 答えと記録
+  scripts/                  実行するもの
+    run_judge.py            GPU: 動画ごとに判定して保存
+    run_answer.py           GPU なし: 判定 → 数える → 答える
+    evaluate_annot10.py     10 本の照合
+    score_merged.py         86.28 の予測と合わせた全体の点
+  outputs/<日時>/           生の出力（git の追跡外）
+```
+
+- Python は OneStreamer の評価と同じ `/mnt/HDD18TB/hayashi/envs/onestreamer-eval`（Qwen3-VL と transformers が入っている）
+- 置き方を決めたら、spec にして承認をもらってから実装する
+
 ## 未解決
 
 - チートありで最強を目指す根拠（先輩に確認中。林の推測は上の「オラクルな結果を知る」だが未定）
