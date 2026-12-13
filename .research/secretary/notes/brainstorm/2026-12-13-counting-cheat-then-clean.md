@@ -386,6 +386,39 @@ AI の考え（未決）: Counting に特化した形を先にする。
 - B. 判定はそのままにして、no → yes の秒だけをもう一度確かめる段を足す（例: その秒の画像に字幕があるかを聞く）。数える回数を減らす方向にしか働かないので、クリップを分けて数える危険がない。部品が 1 つ増える
 - C. ならし（N 秒続いたら）。1 秒だけの 2 か所は消えるが、39 秒と 9 秒の 2 か所は残る
 
+決定（林、2026-12-13）: **A（プロンプトで字幕を yes の条件にする）**で試す。AI は B を勧めたが、林は A がよいとした。
+
+### プロンプト第 3 案（AI、2026-12-13、未承認）
+
+第 2 案から、1 段落目（役割と作業、system）と最後の問いはそのまま。動画の説明と判定の基準を、字幕を条件にする形に直す。
+
+```text
+[system]
+You are a frame classifier. Your task is to look at a single frame from a lecture video and decide whether the frame is part of a movie clip inserted into the lecture. Answer with only yes or no.
+
+[user] <画像>
+About the video: it is a film-studies lecture. A man explains film techniques in front of a whiteboard on an easel. Clips from movies are sometimes inserted into the lecture. Every inserted movie clip has a small printed caption with the movie title and year, such as "Titanic (1997)", centered at the bottom edge of the screen. Other inserted material, such as documents, photos, diagrams, and text cards, does not have this caption.
+
+Answer yes if this caption with a movie title and year appears at the bottom of the screen.
+Answer no if there is no such caption. A frame of the man explaining in front of the whiteboard is no, even if a movie title and year are handwritten on the whiteboard.
+
+Is this frame part of an inserted movie clip? Answer yes or no.
+```
+
+日本語訳（user の部分）:
+
+```text
+動画について: 映画学の講義です。男性がイーゼルに載せたホワイトボードの前で映画の技法を解説します。講義の途中に、映画のクリップがときどき差し込まれます。差し込まれた映画のクリップには必ず、画面の下の端の中央に、作品名と年を印字した小さな字幕（例: "Titanic (1997)"）があります。文書、写真、図、文字だけのカードなど、ほかの差し込みには、この字幕はありません。
+
+画面の下に、作品名と年のこの字幕があれば yes と答えてください。
+この字幕がなければ no と答えてください。ホワイトボードの前で男性が解説している場面は、ホワイトボードに作品名と年が手書きされていても no です。
+
+このフレームは、差し込まれた映画のクリップの一部ですか？ yes か no で答えてください。
+```
+
+- 第 2 案から外したもの: 上下の黒い帯の説明、no の例の長い並び（字幕の有無だけで決めさせるため）
+- 確かめるときに見るもの（案）: 1 つの差し込みの中で no が挟まって 2 回以上 no → yes になった回数（A の危険）。今の照合の表は差し込みの外の no → yes しか数えていないので、区間の中の 2 回目以降の no → yes も数える
+
 ## 未解決
 
 - チートありで最強を目指す根拠（先輩に確認中。林の推測は上の「オラクルな結果を知る」だが未定）
