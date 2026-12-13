@@ -197,6 +197,47 @@ tags: [brainstorm, research, counting, streamingbench, onestreamer-v2, cheat-ana
 - 1 秒 1 枚を 1 枚ずつ VLM に渡し、映画のカットかを yes / no で判定させる。no → yes になったときのフレームを残し、その数を差し込みの回数とする
 - 「N 秒続いたら終わりとみなす」などの条件は**最初は入れない**。映画の中に暗転があるかも、結果への影響も分からないので、うまくいかなそうなら足す
 
+### 決定と案（林、2026-12-13）
+
+- 全問の前に、人手で注釈を付けた 10 本で確かめる（林: 「確かめたいかもしれない」。その方向で進める）
+- 4 択への当て方: 残したフレームの数に一番近い選択肢を選ぶ。検証用に、数えた数・選んだ選択肢・数えた数が選択肢にあったかを記録する
+- 動画が映画から始まることはないと想定する（最初の状態は no）
+- VLM: とりあえずすぐ動かせるもの。画像の大きさは AI のおすすめを聞く（下）
+- プロンプト: AI の案を英語と日本語訳で示す（下）
+
+### 画像の大きさの確認 [データ]（AI、2026-12-13）
+
+元の動画は 1280×720。416×240（約 10 万画素、v2 の 1 枚の上限 100,352 画素とほぼ同じ）に縮めて見た。
+
+- sample_72 の 160 秒（Titanic）・200 秒（Jurassic Park）: 下の字幕「Titanic (1997)」「Jurassic Park (1993)」は読める。映画の場面は上下に黒い帯がある（レターボックス）
+- sample_72 の 185 秒（解説）: ホワイトボードに「VIEWING: KNIVES OUT (2019)」と、作品名と年が書かれている。**「作品名と年の文字があれば映画」とすると間違える**
+- sample_73 の 90 秒（映画ではない差し込み）: 黒い背景に円の図と、別の男性がホワイトボードの前で話す映像。右下に「[adult swim]」
+- sample_85 の 348 秒（レンズの実演）: 左下に太字で「Wide Angle Lens: 35mm」。黒い帯はない
+
+### プロンプトの案（AI、未承認）
+
+```text
+This frame comes from a film-studies lecture video. In the lecture, a man explains film techniques in front of a whiteboard on an easel. Clips from movies are sometimes inserted into the lecture. In an inserted movie clip, the movie scene usually fills the frame, often with black bars at the top and bottom, and the movie title and year (for example, "Titanic (1997)") appear as a small caption at the bottom of the screen.
+
+Is this frame part of an inserted movie clip?
+- Answer yes if the frame shows a scene from a movie.
+- Answer no if the frame shows the man explaining in front of the whiteboard (even if a movie title is written on the whiteboard), or any other material that is not a movie scene, such as a diagram, a photo, a note, a text card, a demonstration video, a software screen, or a black or blank frame.
+
+Answer with only yes or no.
+```
+
+日本語訳:
+
+```text
+このフレームは映画学の講義動画の 1 枚です。講義では、男性がイーゼルに載せたホワイトボードの前で映画の技法を解説します。講義の途中に、映画のクリップがときどき差し込まれます。差し込まれた映画のクリップでは、映画の場面が画面いっぱいに映り、上下に黒い帯があることが多く、画面の下に小さな字幕で作品名と年（例: "Titanic (1997)"）が出ます。
+
+このフレームは、差し込まれた映画のクリップの一部ですか？
+- 映画の場面が映っていれば yes と答えてください。
+- ホワイトボードの前で男性が解説している場面（ホワイトボードに映画の題名が書かれていても）、または映画の場面ではないもの（図、写真、メモ、文字だけのカード、実演の映像、ソフトウェアの画面、黒い画面や何も映っていない画面）なら no と答えてください。
+
+yes か no だけで答えてください。
+```
+
 ## 未解決
 
 - チートありで最強を目指す根拠（先輩に確認中。林の推測は上の「オラクルな結果を知る」だが未定）
