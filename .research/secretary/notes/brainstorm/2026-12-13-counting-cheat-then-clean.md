@@ -523,6 +523,74 @@ Is this frame part of an inserted movie clip? Answer yes or no.
 - 143 の既存の環境は torch 2.14・transformers 5.19 で flash-attn がなく、139 の onestreamer-eval（Python 3.10、torch 2.6.0+cu124、transformers 4.57.6、flash-attn 2.7.4.post1）と違う。143 はインターネットにつながる
 - 送るもの: 映画の問の動画 33 本（実体 3.97 GiB）、注釈の json 10 個、予測ファイル（20 MB）、Qwen3-VL-4B（8.3 GB）
 
+### 映画であることを理解させるプロンプト（林の方針、2026-12-13）
+
+林: 字幕などの手がかりより、映画であるか否かを判定できるようにした方が簡単で綺麗。映画であることを理解させるプロンプトを作りたい。
+
+案 4（字幕を条件にする、43/50）は写真・カードを消したが、文字のある画面（脚本のページ、講師の名前の字幕）で取り違えた。
+
+#### 案（AI、2026-12-13、未承認）
+
+system はどれも第 2 案と同じ。案 M1〜M3 の user は、次の書き出しのあとに続ける。
+
+```text
+About the video: it is a film-studies lecture. A man explains film techniques in front of a whiteboard on an easel. Short excerpts from movies are sometimes inserted into the lecture as examples.
+```
+
+（動画について: 映画学の講義です。男性がイーゼルに載せたホワイトボードの前で映画の技法を解説します。講義の途中に、例として映画の短い抜粋がときどき差し込まれます。）
+
+**M1: 映画の場面とは何かを定義する**
+
+```text
+A movie scene is footage from a film: a photographed or animated shot in which actors or animated characters appear in the story world of the film, with cinematic framing and lighting. It is often shown in widescreen with black bars at the top and bottom.
+The lecture also inserts other material that is not a movie scene: pages of text (including a film script), notes, diagrams, title cards, photos of sets or of filmmaking, and recordings of people teaching or talking to the camera.
+
+Answer yes if the frame shows a movie scene.
+Answer no if the frame shows the man explaining in front of the whiteboard, or any other material that is not a movie scene.
+
+Is this frame part of an inserted movie clip? Answer yes or no.
+```
+
+（映画の場面とは、映画の映像です。俳優やアニメのキャラクターが映画の物語の世界の中に現れる、撮影された、またはアニメーションのショットで、映画らしい構図と照明があります。上下に黒い帯のある横長の画面で映ることが多いです。／講義には、映画の場面ではないものも差し込まれます: 文章のページ（映画の脚本を含む）、メモ、図、文字のカード、セットや撮影の様子の写真、人が教えたりカメラに向かって話したりする映像。／映画の場面が映っていれば yes と答えてください。／ホワイトボードの前で男性が解説している場面、または映画の場面ではないものなら no と答えてください。／このフレームは、差し込まれた映画のクリップの一部ですか？ yes か no で答えてください。）
+
+**M2: 2 つの点を両方確かめさせる**
+
+```text
+Answer yes only if both of the following are true:
+(1) The frame is footage of a scene, not text, a document, a diagram, or a graphic.
+(2) The scene is part of the story of a movie: actors or animated characters acting in the world of the film, not a teacher, a lecture, or a photo of a set or a film crew.
+Answer no otherwise. The man explaining in front of the whiteboard is no.
+
+Is this frame part of an inserted movie clip? Answer yes or no.
+```
+
+（次の 2 つがどちらも当てはまるときだけ yes と答えてください: (1) 文章、文書、図、グラフィックではなく、場面の映像である。(2) その場面が映画の物語の一部である: 俳優やアニメのキャラクターが映画の世界の中で演じている。教師、講義、セットや撮影スタッフの写真ではない。／それ以外は no と答えてください。ホワイトボードの前で男性が解説している場面は no です。／このフレームは、差し込まれた映画のクリップの一部ですか？ yes か no で答えてください。）
+
+**M3: 講義の資料か、映画そのものの抜粋かで分ける**
+
+```text
+Everything in this video is one of two kinds:
+- Lecture material: the man explaining at the whiteboard, and anything prepared to support his explanation, such as scripts, notes, diagrams, title cards, photos, and other teaching videos.
+- Movie excerpt: a clip taken directly from a released movie, showing the movie itself as the audience sees it in a theater.
+
+Answer yes if the frame is a movie excerpt. Answer no if it is lecture material.
+
+Is this frame part of an inserted movie clip? Answer yes or no.
+```
+
+（この動画の中のものは、すべて次の 2 種類のどちらかです: ・講義の資料: ホワイトボードで解説する男性と、その解説を助けるために用意されたもの（脚本、メモ、図、文字のカード、写真、ほかの教える映像など）。・映画の抜粋: 公開された映画からそのまま取り出したクリップで、観客が映画館で見る映画そのものを映している。／映画の抜粋なら yes、講義の資料なら no と答えてください。／このフレームは、差し込まれた映画のクリップの一部ですか？ yes か no で答えてください。）
+
+**M4: いちばん短い（動画の説明を入れない）**
+
+```text
+Is this frame a shot taken directly from a movie, that is, a scene of the film itself as shown in a theater? Pages of text, notes, diagrams, title cards, photos, and people giving a lecture are not. Answer yes or no.
+```
+
+（このフレームは、映画からそのまま取り出したショット、つまり映画館で上映される映画そのものの場面ですか？ 文章のページ、メモ、図、文字のカード、写真、講義をしている人は違います。yes か no で答えてください。）
+
+- どの案も、出力は yes / no だけ（理由を書かせない）。1 枚だけでは、映画の場面と、セットの写真のような静止画との区別は難しいことがある
+- 「脚本」「セットの写真」「ほかの教える映像」は、10 本で間違えたものから足した言葉（チートありの使い方）
+
 ## 未解決
 
 - チートありで最強を目指す根拠（先輩に確認中。林の推測は上の「オラクルな結果を知る」だが未定）
