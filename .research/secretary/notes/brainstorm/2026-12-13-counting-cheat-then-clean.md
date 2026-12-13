@@ -591,6 +591,44 @@ Is this frame a shot taken directly from a movie, that is, a scene of the film i
 - どの案も、出力は yes / no だけ（理由を書かせない）。1 枚だけでは、映画の場面と、セットの写真のような静止画との区別は難しいことがある
 - 「脚本」「セットの写真」「ほかの教える映像」は、10 本で間違えたものから足した言葉（チートありの使い方）
 
+### 「短さ」「最後の問い」「動画の説明」を分けて比べるプロンプト（AI、2026-12-13、未承認）
+
+10 本の比較（m1〜m4）で m4 が 46/50。林の問い「なぜ短いプロンプトでうまくいく？」に対し、AI は「短さではなく、最後の問いの言い方と動画の説明の有無が効いた」と推測した（m1〜m3 は最後の問いが第 2 案と同じ「inserted movie clip」で、m3 は第 2 案と 4,610 秒すべて同じ）。3 つを分けるため、user の文を 3 つの部品の組み合わせで作る。system はどれも第 2 案と同じ。
+
+部品（どれも m1・m4 の文をそのまま使う）:
+
+- **I（動画の説明）**: `About the video: it is a film-studies lecture. A man explains film techniques in front of a whiteboard on an easel. Short excerpts from movies are sometimes inserted into the lecture as examples.`
+  - 訳: 動画について: 映画学の講義である。男性がイーゼルの上のホワイトボードの前で映画の技法を説明する。例として、映画の短い抜粋がときどき講義に差し込まれる。
+- **B（長い説明）**: m1 の本文。`A movie scene is footage from a film: a photographed or animated shot in which actors or animated characters appear in the story world of the film, with cinematic framing and lighting. It is often shown in widescreen with black bars at the top and bottom.` / `The lecture also inserts other material that is not a movie scene: pages of text (including a film script), notes, diagrams, title cards, photos of sets or of filmmaking, and recordings of people teaching or talking to the camera.` / `Answer yes if the frame shows a movie scene.` / `Answer no if the frame shows the man explaining in front of the whiteboard, or any other material that is not a movie scene.`
+  - 訳: 映画の場面とは、映画の映像で、俳優やアニメのキャラクターが映画の物語の世界に現れる、撮影またはアニメのショット（映画らしい構図と照明）。上下に黒い帯のある横長で映ることが多い。／講義には、映画の場面ではないものも差し込まれる: 文字のページ（脚本を含む）、メモ、図、タイトルカード、セットや撮影の写真、教えている人やカメラに向かって話す人の映像。／映画の場面なら yes。／ホワイトボードの前で説明する男性、または映画の場面ではないものなら no。
+- **最後の問い**（どちらか 1 つ）
+  - **Qi（差し込みを聞く）**: `Is this frame part of an inserted movie clip? Answer yes or no.`（第 2 案・m1〜m3 と同じ）
+    - 訳: このフレームは差し込まれた映画クリップの一部ですか？ yes か no で答えてください。
+  - **Qs（映画そのものを聞く）**: `Is this frame a shot taken directly from a movie, that is, a scene of the film itself as shown in a theater? Pages of text, notes, diagrams, title cards, photos, and people giving a lecture are not. Answer yes or no.`（m4 の user そのもの）
+    - 訳: このフレームは、映画からそのまま取ったショット、つまり劇場で上映されるときの映画そのものの場面ですか？ 文字のページ、メモ、図、タイトルカード、写真、講義をしている人は違います。yes か no で答えてください。
+
+組み合わせ（user = I・B・問いを、この順に改行でつなぐ。B と問いの間は空行 1 つ、m1 と同じ）:
+
+| 版 | I | B | 問い | 備考 |
+|---|---|---|---|---|
+| x1 | なし | なし | Qi | 新 |
+| m4 | なし | なし | Qs | 済（46/50） |
+| x2 | あり | なし | Qi | 新 |
+| x3 | あり | なし | Qs | 新 |
+| x4 | なし | あり | Qi | 新 |
+| x5 | なし | あり | Qs | 新 |
+| m1 | あり | あり | Qi | 済（44/50） |
+| x6 | あり | あり | Qs | 新 |
+
+- 読み方: 問いだけ違う組（x1 と m4、x2 と x3、x4 と x5、m1 と x6）で「最後の問い」、I だけ違う組で「動画の説明」、B だけ違う組で「長さ（説明の量）」の効きを見る
+- 注意
+  - 「長さ」は中身のある説明を足すことで、意味のない文で長くするのではない。長さと説明の中身は分けられない
+  - Qs には除外のリスト（文書・図・写真・講義をしている人）が入っている。「問いの言い方」と「問いのすぐ隣の除外のリスト」は、この組み合わせでは分けられない
+  - system には「a movie clip inserted into the lecture」があり、どの版でも同じ。「inserted」という語を完全になくした版はこの中にない
+  - B は「the man explaining in front of the whiteboard」と書くので、I なし（x4・x5）では「the man」が前に出てこない
+  - B の中にも「The lecture also inserts other material」とある
+- 回す量: 新しい 6 版。m1〜m4 と同じく 143 の GPU 0・1・2 で 1 版 10〜11 分、合わせて 65 分ほど
+
 ## 未解決
 
 - チートありで最強を目指す根拠（先輩に確認中。林の推測は上の「オラクルな結果を知る」だが未定）
