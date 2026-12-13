@@ -429,6 +429,92 @@ Is this frame part of an inserted movie clip? Answer yes or no.
 
 林（2026-12-13）: プロンプトだけ先に決めたい。案を 5 個くらい、日本語訳つきで。→ 下の「プロンプトの案（字幕を条件にする、5 案）」
 
+### プロンプトの案（字幕を条件にする、5 案）（AI、2026-12-13、未承認）
+
+system は案 2 以外、第 2 案と同じ:
+
+```text
+You are a frame classifier. Your task is to look at a single frame from a lecture video and decide whether the frame is part of a movie clip inserted into the lecture. Answer with only yes or no.
+```
+
+（あなたはフレームの分類器です。あなたの作業は、講義動画の 1 枚のフレームを見て、そのフレームが講義に差し込まれた映画のクリップの一部かどうかを判定することです。yes か no だけで答えてください。）
+
+共通の書き出し（案 1・3・4・5 の user の最初）:
+
+```text
+About the video: it is a film-studies lecture. A man explains film techniques in front of a whiteboard on an easel. Clips from movies are sometimes inserted into the lecture.
+```
+
+（動画について: 映画学の講義です。男性がイーゼルに載せたホワイトボードの前で映画の技法を解説します。講義の途中に、映画のクリップがときどき差し込まれます。）
+
+#### 案 1: 字幕があれば yes（第 3 案）
+
+```text
+Every inserted movie clip has a small printed caption with the movie title and year, such as "Titanic (1997)", centered at the bottom edge of the screen. Other inserted material, such as documents, photos, diagrams, and text cards, does not have this caption.
+
+Answer yes if this caption with a movie title and year appears at the bottom of the screen.
+Answer no if there is no such caption. A frame of the man explaining in front of the whiteboard is no, even if a movie title and year are handwritten on the whiteboard.
+
+Is this frame part of an inserted movie clip? Answer yes or no.
+```
+
+（差し込まれた映画のクリップには必ず、画面の下の端の中央に、作品名と年を印字した小さな字幕（例: "Titanic (1997)"）があります。文書、写真、図、文字だけのカードなど、ほかの差し込みには、この字幕はありません。／画面の下に、作品名と年のこの字幕があれば yes と答えてください。／この字幕がなければ no と答えてください。ホワイトボードの前で男性が解説している場面は、ホワイトボードに作品名と年が手書きされていても no です。／このフレームは、差し込まれた映画のクリップの一部ですか？ yes か no で答えてください。）
+
+#### 案 2: 字幕を見つけることだけを聞く（いちばん短い）
+
+system も字幕を見つける作業に変える。
+
+```text
+[system]
+You are a caption detector. Your task is to look at a single frame and decide whether a printed caption showing a movie title and year appears at the bottom of the screen. Answer with only yes or no.
+
+[user] <画像>
+Look at the bottom edge of the screen. Is there a small printed caption showing a movie title followed by a year in parentheses, such as "Titanic (1997)" or "Pulp Fiction (1994)"? Handwritten text on a whiteboard does not count. Answer yes or no.
+```
+
+（[system] あなたは字幕の検出器です。あなたの作業は、1 枚のフレームを見て、作品名と年を示す印字の字幕が画面の下にあるかを判定することです。yes か no だけで答えてください。／[user] 画面の下の端を見てください。"Titanic (1997)" や "Pulp Fiction (1994)" のような、作品名のあとに括弧で年が続く、小さな印字の字幕がありますか？ ホワイトボードの手書きの文字は数えません。yes か no で答えてください。）
+
+#### 案 3: 字幕か、上下の黒い帯があれば yes（字幕が読めない秒を拾う）
+
+```text
+Inserted movie clips have a small printed caption with the movie title and year, such as "Titanic (1997)", centered at the bottom of the screen, and the movie scene usually has black bars at the top and bottom. Other inserted material, such as documents, photos, diagrams, and text cards, has neither the caption nor the black bars.
+
+Answer yes if the movie title caption appears at the bottom of the screen, or if a movie scene is shown with black bars at the top and bottom.
+Answer no otherwise. A frame of the man explaining in front of the whiteboard is no, even if a movie title and year are handwritten on the whiteboard.
+
+Is this frame part of an inserted movie clip? Answer yes or no.
+```
+
+（差し込まれた映画のクリップには、画面の下の中央に作品名と年を印字した小さな字幕（例: "Titanic (1997)"）があり、映画の場面には上下に黒い帯があることが多いです。文書、写真、図、文字だけのカードなど、ほかの差し込みには、字幕も黒い帯もありません。／画面の下に作品名の字幕があるか、上下に黒い帯のある映画の場面が映っていれば yes と答えてください。／それ以外は no と答えてください。ホワイトボードの前で男性が解説している場面は、ホワイトボードに作品名と年が手書きされていても no です。／このフレームは、差し込まれた映画のクリップの一部ですか？ yes か no で答えてください。）
+
+#### 案 4: 映画の場面で、かつ字幕がある（2 つとも要る）
+
+```text
+Every inserted movie clip shows a scene from a movie together with a small printed caption with the movie title and year, such as "Titanic (1997)", centered at the bottom edge of the screen.
+
+Answer yes only if both of the following are true: (1) the frame shows a scene from a movie, and (2) the movie title caption appears at the bottom of the screen.
+Answer no in all other cases, including the man explaining in front of the whiteboard (even if a movie title is handwritten on the whiteboard), documents, photos, diagrams, text cards, and black or blank frames.
+
+Is this frame part of an inserted movie clip? Answer yes or no.
+```
+
+（差し込まれた映画のクリップには必ず、映画の場面と、画面の下の端の中央に作品名と年を印字した小さな字幕（例: "Titanic (1997)"）が一緒に映ります。／次の 2 つがどちらも当てはまるときだけ yes と答えてください: (1) 映画の場面が映っている、(2) 画面の下に作品名の字幕がある。／それ以外はすべて no と答えてください。ホワイトボードの前で男性が解説している場面（ホワイトボードに作品名が手書きされていても）、文書、写真、図、文字だけのカード、黒い画面や何も映っていない画面も含みます。／このフレームは、差し込まれた映画のクリップの一部ですか？ yes か no で答えてください。）
+
+#### 案 5: 案 1 に、この講義で間違えた差し込みを名指しで足す
+
+```text
+Every inserted movie clip has a small printed caption with the movie title and year, such as "Titanic (1997)", centered at the bottom edge of the screen.
+
+Answer yes if this caption with a movie title and year appears at the bottom of the screen.
+Answer no if there is no such caption. In this lecture, inserted material without the caption includes a page of a screenplay, a still photo of a TV or film set, a title card such as "15 MINUTES LATER...", a diagram, and a clip of another lecturer. These are all no. A frame of the man explaining in front of the whiteboard is also no, even if a movie title and year are handwritten on the whiteboard.
+
+Is this frame part of an inserted movie clip? Answer yes or no.
+```
+
+（差し込まれた映画のクリップには必ず、画面の下の端の中央に、作品名と年を印字した小さな字幕（例: "Titanic (1997)"）があります。／画面の下に、作品名と年のこの字幕があれば yes と答えてください。／この字幕がなければ no と答えてください。この講義では、字幕のない差し込みとして、脚本のページ、テレビや映画のセットの写真、"15 MINUTES LATER..." のような文字のカード、図、別の講師の映像があります。これらはすべて no です。ホワイトボードの前で男性が解説している場面も、ホワイトボードに作品名と年が手書きされていても no です。／このフレームは、差し込まれた映画のクリップの一部ですか？ yes か no で答えてください。）
+
+- 案 5 は、10 本の照合で間違えたものそのものを書き込むので、10 本の数字はよく見えやすい（チートありの中でも強い使い方）。残りの 23 本で確かめないと効き目が分からない
+
 ## 未解決
 
 - チートありで最強を目指す根拠（先輩に確認中。林の推測は上の「オラクルな結果を知る」だが未定）
