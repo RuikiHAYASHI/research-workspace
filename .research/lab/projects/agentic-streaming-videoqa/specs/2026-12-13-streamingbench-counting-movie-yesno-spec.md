@@ -167,6 +167,7 @@ tests/
 - 追記 1 の実行（2026-12-13）: 143 で `c4` を 10 本回した（43/50）。143 と 139 の一致は `p2` の sample_75 で 397/397。結果は [実験の記録](../experiments/2026-12-13-streamingbench-counting-caption-prompt-c4-annot10.md)
 - 追記 2 の実行（2026-12-13）: 143 で `m1`〜`m4` を 10 本ずつ回した（`92f0861`）。m1 44/50、m2 41/50、m3 45/50、m4 46/50。結果は [実験の記録](../experiments/2026-12-13-streamingbench-counting-movie-prompts-m1-m4-annot10.md)
 - 追記 3 の実行（2026-12-13）: 143 で `x1`〜`x6` を 10 本ずつ、`m4` を 33 本・170 問回した（`628a0aa`）。x3・x6 は第 2 案と同じ判定。m4 は 149/170。結果は [6 版の記録](../experiments/2026-12-13-streamingbench-counting-prompt-factors-x1-x6-annot10.md) と [170 問の記録](../experiments/2026-12-13-streamingbench-counting-movie-m4-170q.md)
+- 追記 4 の実行（2026-12-14）: 143 で `x1`・`x4`・`x5` を 33 本・170 問回した（`628a0aa`）。林が残り 23 本の注釈を付け、照合を 33 本に広げた（`80dbdfe`）。x1 150、m4 149、x4 155、x5 154/170。結果は [記録](../experiments/2026-12-14-streamingbench-counting-no-intro-prompts-170q.md)
 
 ## 追記 2: 映画であることを理解させるプロンプト 4 案を比べる（林が承認 2026-12-13）
 

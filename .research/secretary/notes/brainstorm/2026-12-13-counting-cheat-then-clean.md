@@ -672,6 +672,7 @@ Is this frame a shot taken directly from a movie, that is, a scene of the film i
 - [実験の記録: M1〜M4 を 10 本で比べた（m4 46/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-movie-prompts-m1-m4-annot10.md)
 - [実験の記録: 短さ・最後の問い・動画の説明を分けた 6 版](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-prompt-factors-x1-x6-annot10.md)
 - [実験の記録: m4 で 170 問（149/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-movie-m4-170q.md)
+- [実験の記録: 動画の説明のない 4 版で 170 問（x4 155/170）、33 本の注釈](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-14-streamingbench-counting-no-intro-prompts-170q.md)
 - [実験の記録: 10 本で確かめた（45/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-movie-yesno-annot10.md)
 - [spec: チートありの Counting、1 秒 1 枚の yes / no（draft、2026-12-13）](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-13-streamingbench-counting-movie-yesno-spec.md)
 - [2026-12-11 MTG 議事録](../../../lab/projects/agentic-streaming-videoqa/meetings/2026-12-11-mtg.md)
