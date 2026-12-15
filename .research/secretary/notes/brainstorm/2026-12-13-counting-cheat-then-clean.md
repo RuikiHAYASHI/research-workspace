@@ -776,6 +776,13 @@ Answer with the option's letter from the given choices directly.
 
 **143 の GPU について [データ]**（AI、2026-12-15）: GPU 0 と 1 の組は P2P の直接コピーでデータが壊れる。8B のように 2 枚に分けて載せるときは、0・2 か 1・2 の組を使う
 
+### 8B で正答を上げる: 同じ映画を数えさせる（林、2026-12-15）
+
+- **決定（林）**: 同じ作品でも別の差し込みとして数える 2 文を足した版 s2 を 8B で回す → 133/170（[記録](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s2-x4-8b.md)）。重なりが 3 回以上の問には効かなかった
+- **林**: 「もっと厳選を緩くした方がいい」。続けて、AI が緩める方向そのものに話を寄せたのを正して「同じ映画を数えるようにするために緩くする必要がある。目的がルールを緩くする方に引っ張られている」
+- **AI の見立て [仮説]**: 厳選（はっきり映画と分かるものだけを残す）を頼むと、フレームどうしを比べて同じ映画の 2 枚目以降を外す。比べるのをやめさせ、同じ映画でも数えると書く文に置き換える
+- **決定（林）**: その文に置き換えた版 s3 を 8B で回す → 147/170（s2 から 16 問増え 2 問減った。重なり 3 回以上も 4 → 9/15。[記録](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s3-x4-8b.md)）。機械的に選ぶ形（155）にはまだ 8 問届かない
+
 ## 未解決
 
 - 判定は 4B で十分か（判定を 8B で回して確かめる。回答のプロンプトの改善の後）
@@ -797,6 +804,7 @@ Answer with the option's letter from the given choices directly.
 - [実験の記録: VLM で選ぶ形 s1 を x4 の 170 問で（104/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4.md)
 - [実験の記録: VLM で選ぶ形 s1 を 8B で（126/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4-8b.md)
 - [実験の記録: 同じ作品をまとめないよう 1 文足した s2 を 8B で（133/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s2-x4-8b.md)
+- [実験の記録: 厳選の文を「1 枚ずつ見て、同じ映画でも数える」に置き換えた s3 を 8B で（147/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s3-x4-8b.md)
 - [実験の記録: 案 4 を 10 本で確かめた（43/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-caption-prompt-c4-annot10.md)
 - [実験の記録: M1〜M4 を 10 本で比べた（m4 46/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-movie-prompts-m1-m4-annot10.md)
 - [実験の記録: 短さ・最後の問い・動画の説明を分けた 6 版](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-prompt-factors-x1-x6-annot10.md)
