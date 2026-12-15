@@ -653,8 +653,43 @@ Is this frame a shot taken directly from a movie, that is, a scene of the film i
 - ならしは 1〜2 秒なら少し効く（+2 問）が、主な問題は判定そのもの（劇映画ではない映像を no と言う）
 - 仕組みを変える案（AI、未決）: 1 枚ずつ映画かを聞いて数える代わりに、(1) 講師の画面かどうかで区間に切る（講師の画面は見た目がそろっていて判定しやすい）、(2) 講師の画面ではない区間ごとに、映画の差し込みかを決める（区間の中の yes の割合、字幕の有無など）。正解は「講師の画面から離れた回数」で数えているように見える（sample_95 で 6 作品の連続を 1 回）ので、それと合う。区間の中の no の入れ替わりの影響を受けない。ただし、講師の画面ではない映画ではない差し込み（写真・脚本・カード）を区間ごとに落とす判定は要る
 
+### 正解は GPT-4o が作ったもので、映画ではないシーンも数えている（林の結論、2026-12-15）
+
+**経緯**
+
+- system の文（全版共通）にも「lecture video」「a movie clip inserted into the lecture」が入っていて、user の文の動画の説明（I）と内容が重なっていることを確認した。I を外した版（x1・m4・x4・x5）も、system には講義に差し込まれたという前提が残っている
+- 林: 1 フレームを渡して映画かどうかを判定するのに、差し込まれたかどうかを気にする必要はないのではないか。初心に帰って「映画かどうか」を判定させた方がいい気がする
+- 林の注釈の基準: 主観で映画の映像だと判断したものを映画とした。字幕と年のない映像もあり、それを数えないと正解と合わない、という意識も入っていたと思う
+- 林: 正解に合わせる注釈より、映画にしっかり合わせた注釈の方が合っているのではないか
+
+**注釈の区間の中身 [データ]（AI、2026-12-15）**
+
+- 注釈の 215 区間で真ん中のフレームの画面下を見ると、210 区間に作品名と年の字幕があった
+- 字幕のない 5 区間: sample_90 360〜381 秒（The Greatest Showman の字幕が消えた続き）、sample_91 258〜262・278〜282・300〜305 秒（クレショフ効果の実験と思われる白黒の映像）、sample_79 381〜390 秒（Avengers: Endgame の場面のあと、グリーンバックの撮影の映像）
+- 字幕はあるが一般には映画と呼ばないもの: Sesame Street (1975)（sample_86）、"Family Guy" I Never Met the Dead Man (1999)（sample_93）、"Money for Nothing" - Dire Straits (1985)（sample_98）、The Horse in Motion (1878)（sample_97、連続写真）、Possibly in Michigan (1983)・Modern Times Forever (2011)（sample_99）
+- この区間と、注釈の外で映画かもしれない区間（sample_95・96・97）を表にして、林が確認した
+
+**StreamingBench の作り方 [文献]（arXiv 2411.03628、3.2 節）**
+
+- "For real-time visual understanding tasks and the proactive output task, we first sample frames from the video at 1 fps and use GPT-4o to generate captions for every 20 frames."
+- "Using these timestamped, fine-grained captions, GPT-4o then generates QA pairs for different tasks and automatically assign a question timestamp."
+- "we implement a rigorous human verification process for both automatically generated and manually annotated QA pairs."
+- Counting は real-time visual understanding に入る。Counting を名指しした説明はなく、この作り方が Counting にも当てはまるというのは推測。付録は直接読めていない
+
+**林の結論（2026-12-15）**
+
+- StreamingBench の正解も VLM（GPT-4o）が作っていて、そのために映画ではないシーンも数えている、ということにする
+- AI の読み: 20 秒ごとの説明文から数えたなら、sample_95 の 6 作品の連続を 1 回、sample_99 の講師の画面をはさんだ 2 回を 1 回と数えていることも説明がつく（推測）
+
+**注釈の変更（林、2026-12-15）**
+
+- sample_96: 87〜119 秒を足した（5 → 6 区間）
+- sample_97: 75〜79・101〜120・173〜176 秒を足した（2 → 5 区間）
+- 12/14 版は `/mnt/HDD18TB/hayashi/data/_annotations/streamingbench_movie_insertions_2026-12-14_snapshot/` に控えた。これまでの実験の結果は 12/14 版で出したもの
+
 ## 未解決
 
+- 「映画」の定義（TV 番組・ミュージックビデオ・連続写真・展示作品・撮影の舞台裏をどう扱うか）と、プロンプトの問いをどう書くか
 - チートありで最強を目指す根拠（先輩に確認中。林の推測は上の「オラクルな結果を知る」だが未定）
 - チートありの分析から得た知見をクリーンな設計に持ち込むと、評価セットの中身が間接的に設計に入る（12/11 で教授が避けるべきとしたこと）。どこまでなら許されるか・どう書くか
 - 12/11 のプロンプト案（質問文から数えるものを特定させる）は、選ぶときに質問を使う。クリーンな条件（質問は最初は知らない）とどう合わせるか
