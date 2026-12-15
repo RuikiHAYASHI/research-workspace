@@ -205,6 +205,20 @@ s2 は 133/170 で、同じ作品が 3 回以上重なる問には効かなか�
 - **見方**: s2 の 8B（133/170）と並べる。同じ作品が 3 回以上重なる問の正答と、作品の数ちょうどを選んだ問の数。余計な no → yes を外して当たっていた問が保たれるか
 - 追記 3 の実行（2026-12-15）: `c119aa1`、143 の GPU 0・2、終了コード 0、読めない答え 0。147/170（8B の s2 は 133）。結果は [実験の記録](../experiments/2026-12-15-streamingbench-counting-vlm-choice-s3-x4-8b.md)
 
+## 追記 4: 既定は全部数え、映画ではない素材だと確信できるときだけ外す版 s4 を、8B で回す（林が決定 2026-12-15）
+
+s3 で負けた 15 問を見ると、はっきり映画のフレーム（暗いフレーム・人の写らないフレーム・同じ作品）を外していた。林の決定で、外すことはほとんどない前提に立ち、「映画か否か」だけで線を引く（字幕は使わない、正解と矛盾するケースに合わせにいかない）。立場を逆にして、既定は全部数え、映画ではないと確信できるときだけ外す（迷ったら数える）。経緯は壁打ちメモ。
+
+- **版 s4** = s3 の指示の段落を、次に置き換える。定義の 2 段落（x4 の本文）は残す。ほかは s3 と同じ
+
+  ```text
+  Look at each frame on its own, without comparing it with the other frames. Count every frame, even if it shows the same movie as another frame. Leave out a frame only if you are sure it is one of the other materials listed above. If you are not sure, count it. Then choose the option closest to that count.
+  ```
+
+- **モデル・条件**: 追記 3 と同じ（8B、143 の GPU 0・2、x4 の判定）
+- **出力**: `outputs/<日時>_x4_vlm_s4_8b/`。分析は同じ `analyze.py`
+- **見方**: s3 の 8B（147/170）と並べる。外さなくてよい 85 問で外した問の数（s3 は 14）と、外すべき 29 問で正しく外した問の数（s3 は 20）
+
 ## 関連
 
 - [壁打ちメモ（2026-12-13〜）](../../../../secretary/notes/brainstorm/2026-12-13-counting-cheat-then-clean.md)
