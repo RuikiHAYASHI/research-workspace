@@ -190,6 +190,20 @@ s1 は 4 枚までなら回数どおり選ぶが、5 枚以上ではほぼ必ず
 - **見方**: s1 の 8B（126/170）と並べる。同じ作品が重なる問の正答と、作品の数ちょうどを選んだ問の数が変わるか。映画ではない差し込みを外して当たっていた 7 問が保たれるか
 - 追記 2 の実行（2026-12-15）: `533bbb0`、143 の GPU 0・2、終了コード 0、読めない答え 0。133/170（8B の s1 は 126）。結果は [実験の記録](../experiments/2026-12-15-streamingbench-counting-vlm-choice-s2-x4-8b.md)
 
+## 追記 3: 厳選の文を「ほかのフレームと比べずに 1 枚ずつ見て、同じ映画でも数える」に置き換えた版 s3 を、8B で回す（林が決定 2026-12-15）
+
+s2 は 133/170 で、同じ作品が 3 回以上重なる問には効かなかった。林は「厳選を緩くした方がいい」とし、さらに「同じ映画を数えるようにするために緩くする。目的がルールを緩くする方に引っ張られないように」とした。厳選（はっきり映画と分かるものだけを残す）を頼むと、フレームどうしを比べて同じ映画の 2 枚目以降を外す、という見立て（AI）から、比べるのをやめさせる文に置き換える。
+
+- **版 s3** = s2 の厳選の文（`First, look at each frame and keep only the frames that clearly show a movie scene. Then count the frames you kept, and choose the option closest to that count.`）を、次に置き換える。ほかは s2 と同じ（1 段落目に足した 2 文、上限の文、system も同じ）
+
+  ```text
+  Look at each frame on its own, without comparing it with the other frames. Count every frame that shows a movie scene, even if it shows the same movie as another frame. Then choose the option closest to that count.
+  ```
+
+- **モデル・条件**: 追記 2 と同じ（8B、143 の GPU 0・2、x4 の判定）
+- **出力**: `outputs/<日時>_x4_vlm_s3_8b/`。分析は同じ `analyze.py`
+- **見方**: s2 の 8B（133/170）と並べる。同じ作品が 3 回以上重なる問の正答と、作品の数ちょうどを選んだ問の数。余計な no → yes を外して当たっていた問が保たれるか
+
 ## 関連
 
 - [壁打ちメモ（2026-12-13〜）](../../../../secretary/notes/brainstorm/2026-12-13-counting-cheat-then-clean.md)
