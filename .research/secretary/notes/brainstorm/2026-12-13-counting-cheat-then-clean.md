@@ -775,7 +775,7 @@ Answer with the option's letter from the given choices directly.
 
 ## 関連
 
-- [spec: 答える段階で、VLM に選択肢を選ばせる（draft、2026-12-15）](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-15-streamingbench-counting-vlm-choice-spec.md)
+- [spec: 答える段階で、VLM に選択肢を選ばせる（approved、2026-12-15）](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-15-streamingbench-counting-vlm-choice-spec.md)
 - [実験の記録: 案 4 を 10 本で確かめた（43/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-caption-prompt-c4-annot10.md)
 - [実験の記録: M1〜M4 を 10 本で比べた（m4 46/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-movie-prompts-m1-m4-annot10.md)
 - [実験の記録: 短さ・最後の問い・動画の説明を分けた 6 版](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-prompt-factors-x1-x6-annot10.md)

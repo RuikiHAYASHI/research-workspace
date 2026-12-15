@@ -2,7 +2,7 @@
 date: 2026-12-15
 project: agentic-streaming-videoqa
 type: experiment-spec
-status: draft
+status: approved
 topic: チートありの Counting の答える段階に、no → yes の秒のフレームを VLM（Qwen3-VL-4B-Instruct）に見せて選択肢を選ばせる形を足す。機械的に選ぶ形と並べて測る。まず x4 の判定の 170 問で
 ---
 
@@ -132,8 +132,8 @@ tests/
 
 ## 7. 実行の許可
 
-- このspecの承認は、実装と、§6 の tests・smoke までの許可とする
-- x4 の 114 問を回すのは、林が別に言ってから（1 問 1 回、合計 10 分前後の見込み）
+- 林（2026-12-15）: spec を承認し、実験まで全部終わらせてよい
+- 回すもの: `tests/check_core.py` → §6 の smoke（15 枚の問 1 問）→ x4 の 170 問（VLM を呼ぶのは 114 問）→ `score_merged.py` → §5 の比べ
 - 回す場所: 143 の GPU 1 枚。回す前に `nvidia-smi` で空きを確かめる。tmux の中で回す。出力は終わったら 139 の `outputs/` に rsync で戻す
 
 ## 8. 対象外
@@ -145,7 +145,7 @@ tests/
 - 最初の 1 トークンを A〜D に絞る仕組み、読めない答えを機械的な答えで補う・呼び直す仕組み
 - OneStreamer への組み込み
 
-## 9. 承認で決める細部（AI の提案）
+## 9. 承認で決めた細部（AI の提案、林が spec ごと承認 2026-12-15）
 
 1. コードの置き場所: `judges/` のような登録表は作らず、`sbcount/vlm_choice.py` 1 つに置く（今は 1 種類なので）。種類が増えたら登録表にする
 2. 出力は判定の実行とは別のフォルダ（§4.4）。`hit` を VLM で選ぶ形の答えにして、`score_merged.py` を変えずに使う
