@@ -2,7 +2,7 @@
 date: 2026-12-15
 project: agentic-streaming-videoqa
 type: experiment-spec
-status: approved
+status: implemented
 topic: チートありの Counting の答える段階に、no → yes の秒のフレームを VLM（Qwen3-VL-4B-Instruct）に見せて選択肢を選ばせる形を足す。機械的に選ぶ形と並べて測る。まず x4 の判定の 170 問で
 ---
 
@@ -151,6 +151,13 @@ tests/
 2. 出力は判定の実行とは別のフォルダ（§4.4）。`hit` を VLM で選ぶ形の答えにして、`score_merged.py` を変えずに使う
 3. 画像は 1280×704（Qwen の 32 の倍数にそろえるため、縦が 16 画素ぶん縮む）
 4. 新しいプロンプトの版を回すときは、今までの判定の版と同じく、この spec に追記して林と決める
+
+## 実装と実行の記録（2026-12-15）
+
+- 実装: リポジトリの `main`（`7c426d5`）。`sbcount/vlm_choice.py`・`scripts/run_vlm_answer.py` を足し、`tests/check_core.py` に確認を足した。§4.2 で変えないとしたファイルは変わっていない（`e623cae` との diff は 3 ファイル）
+- `answers.jsonl` の `chosen_number` は、VLM で選ぶ形の答え（`prediction`）の数にした。機械的に選んだ数は `mechanical_chosen_number`
+- `tests/check_core.py` は 139・143 とも通った。smoke（streamingbench-realtime-1051、15 枚）は、入力 1280×704・13,606 トークン、GPU メモリの最大 11,984 MiB、生の出力 `C`
+- x4 の 170 問: 143 の GPU 0、終了コード 0、読めない答え 0。104/170（機械的には 155/170）。結果は [実験の記録](../experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4.md)
 
 ## 関連
 
