@@ -796,6 +796,7 @@ Answer with the option's letter from the given choices directly.
 - [spec: 答える段階で、VLM に選択肢を選ばせる（implemented、2026-12-15）](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-15-streamingbench-counting-vlm-choice-spec.md)
 - [実験の記録: VLM で選ぶ形 s1 を x4 の 170 問で（104/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4.md)
 - [実験の記録: VLM で選ぶ形 s1 を 8B で（126/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4-8b.md)
+- [実験の記録: 同じ作品をまとめないよう 1 文足した s2 を 8B で（133/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s2-x4-8b.md)
 - [実験の記録: 案 4 を 10 本で確かめた（43/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-caption-prompt-c4-annot10.md)
 - [実験の記録: M1〜M4 を 10 本で比べた（m4 46/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-movie-prompts-m1-m4-annot10.md)
 - [実験の記録: 短さ・最後の問い・動画の説明を分けた 6 版](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-prompt-factors-x1-x6-annot10.md)
