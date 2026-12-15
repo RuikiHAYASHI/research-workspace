@@ -817,6 +817,7 @@ Answer with the option's letter from the given choices directly.
 - **AI の見立て [仮説]**: s3 の「映画の場面が写っているフレームを数える」と定義の 1 段落目（俳優・映画らしい構図と光）は、フレームが映画らしいと示せないと数えない書き方。暗いカーテン・コップの寄り・人の写らない路地が外される原因になっていそう
 - **決定（林、2026-12-15）**: 立場を逆にする。既定は全部数え、映画ではない（定義の 2 段落目に並べた種類のどれか）とはっきり分かったときだけ外す。迷ったら数える
 - **定義の 1 段落目（映画らしさの説明）の扱い**: AI は、残すと「映画らしく見えないものは外す」引っ張りが残るとして、2 段落目だけ残す案（B）を推した。林は 2 段落とも残した全文を見て、そのまま 8B で回すと決めた（2026-12-15）→ 版 s4（[spec 追記 4](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-15-streamingbench-counting-vlm-choice-spec.md)）
+- **s4 の結果 [データ]**: 151/170（s3 は 147、機械的 155）。外さなくてよい 85 問で外した問 14 → 9、外すべき 29 問で正しく外した問 20 → 19。残る失点の中心は sample_90・91 で作品でまとめる問（[記録](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s4-x4-8b.md)）
 
 ## 未解決
 
@@ -840,6 +841,7 @@ Answer with the option's letter from the given choices directly.
 - [実験の記録: VLM で選ぶ形 s1 を 8B で（126/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4-8b.md)
 - [実験の記録: 同じ作品をまとめないよう 1 文足した s2 を 8B で（133/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s2-x4-8b.md)
 - [実験の記録: 厳選の文を「1 枚ずつ見て、同じ映画でも数える」に置き換えた s3 を 8B で（147/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s3-x4-8b.md)
+- [実験の記録: 既定は全部数え、映画ではないと確信できるときだけ外す s4 を 8B で（151/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s4-x4-8b.md)
 - [実験の記録: 案 4 を 10 本で確かめた（43/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-caption-prompt-c4-annot10.md)
 - [実験の記録: M1〜M4 を 10 本で比べた（m4 46/50）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-movie-prompts-m1-m4-annot10.md)
 - [実験の記録: 短さ・最後の問い・動画の説明を分けた 6 版](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-13-streamingbench-counting-prompt-factors-x1-x6-annot10.md)
