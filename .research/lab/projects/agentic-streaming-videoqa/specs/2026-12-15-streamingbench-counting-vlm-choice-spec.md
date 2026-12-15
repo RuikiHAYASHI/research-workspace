@@ -175,6 +175,20 @@ s1 は 4 枚までなら回数どおり選ぶが、5 枚以上ではほぼ必ず
 - **実行**: 143 の GPU 2 枚。smoke として、15 枚の問を 1 問回してから、x4 の 170 問を回す
 - 追記 1 の実行（2026-12-15）: `7917aa3`、143 の GPU 0・2。GPU 0・1 の組は P2P の直接コピーでデータが壊れ、答えが崩れたため使わなかった（4B を 0・2 に分けると GPU 1 枚と同じ答えになることを確かめた）。attention は flash_attention_2 のまま。126/170（4B 104、機械的 155）。結果は [実験の記録](../experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4-8b.md)
 
+## 追記 2: 同じ作品をまとめないよう 1 文足した版 s2 を、8B で回す（林が決定 2026-12-15）
+
+8B の s1 は 126/170。機械的に選ぶ形が正解で 8B が不正解だった 36 問は、すべて少なく選んだもので、うち 31 問は同じ作品が 2 枚以上ある問だった。字幕の作品名が直前の no → yes と同じだった 45 回のうち 43 回は別々の差し込みで、正解では別に数える。林と話し合い、同じ作品でも別に数えるよう 1 文だけ足すことにした（AI が挙げた 3 案のうち 1。ほかは、上限の文と厳選の頼みも外す 2、1 枚ずつ答えさせる 3）。経緯は [壁打ちメモ](../../../../secretary/notes/brainstorm/2026-12-13-counting-cheat-then-clean.md) と [8B の記録](../experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4-8b.md)。
+
+- **版 s2** = s1 の user の 1 段落目の終わりに、次の 2 文を足す。ほかは s1 と同じ（system も同じ）
+
+  ```text
+  The same movie may be inserted more than once. A frame counts as a separate insertion even if it shows the same movie as another frame.
+  ```
+
+- **モデル**: 8B（追記 1 と同じ。143 の GPU 0・2）。ほかの条件（判定 x4・画像・出す長さ・0 回の問）は変えない
+- **出力**: `outputs/<日時>_x4_vlm_s2_8b/`。分析は s1 と同じ `analyze.py`
+- **見方**: s1 の 8B（126/170）と並べる。同じ作品が重なる問の正答と、作品の数ちょうどを選んだ問の数が変わるか。映画ではない差し込みを外して当たっていた 7 問が保たれるか
+
 ## 関連
 
 - [壁打ちメモ（2026-12-13〜）](../../../../secretary/notes/brainstorm/2026-12-13-counting-cheat-then-clean.md)
