@@ -719,6 +719,33 @@ Is this frame a shot taken directly from a movie, that is, a scene of the film i
   - AI が挙げた、フレームが何かの説明 3 案（なし・事実だけ・事実に加えて映画ではないものや同じ差し込みの 2 枚目を数えないよう頼む）からは選ばず、林が上の流れを足した
   - 「映画の場面」の説明は、1 秒ずつの判定の x4 の本文（映画の場面の定義と、映画ではない差し込みの例）をそのまま入れる（AI が挙げた 2 案のうち 2。もう 1 つは説明せず VLM に任せる 1）。判定と同じ物差しで厳選させる
   - AI の注意: 答えは記号だけなので、厳選は頭の中でさせることになり、本当にしているかは出力から見えない。また、正解は映画ではない差し込みも数えているので（12/15 の結論）、厳選で点が下がる問もあり得る。まずこの形で測り、どの問で上がり下がりしたかを見る
+- system は、役割と答え方だけを短く書く（判定と同じ組み立て。AI が挙げた 2 案のうち 2。もう 1 つは置かない 1）。答え方は system と user の最後の両方に書く
+- 組み上げたプロンプト（2026-12-15 に林に見せたもの。実装前に spec で確定する）
+
+```text
+[system]
+You are a video analyst. You will see candidate frames from a lecture video and answer a multiple-choice question about how many movie clips have been inserted. Answer with only the option's letter.
+
+[user]
+Frame 1: [画像]
+Frame 2: [画像]
+...
+
+The frames above are candidates for movie clips inserted into this person's explanation. Each frame was taken from the video so far, at a moment when the video switched from the lecture to something else. So the number of frames is the largest possible number of insertions.
+
+A movie scene is footage from a film: a photographed or animated shot in which actors or animated characters appear in the story world of the film, with cinematic framing and lighting. It is often shown in widescreen with black bars at the top and bottom.
+The lecture also inserts other material that is not a movie scene: pages of text (including a film script), notes, diagrams, title cards, photos of sets or of filmmaking, and recordings of people teaching or talking to the camera.
+
+First, look at each frame and keep only the frames that clearly show a movie scene. Then count the frames you kept, and choose the option closest to that count.
+
+Question: How many times in total have movie clips been inserted during this person's explanation so far?
+Options:
+A. 1
+B. 3
+C. 4
+D. 0
+Answer with the option's letter from the given choices directly.
+```
 
 **no → yes になった秒のフレームの確認 [データ]**（AI、2026-12-15。x4 の 33 本の判定 `outputs/2026-12-14_17-10-09_x4_all/` の no → yes 230 回すべてで、k−1・k・k+1・k+2 秒のフレームを並べて見た。注釈は 12/15 版）
 
