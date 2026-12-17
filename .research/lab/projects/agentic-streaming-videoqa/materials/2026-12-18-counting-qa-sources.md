@@ -145,7 +145,29 @@ REC は選択肢なしで、数字の一致で採点する。元の OneStreamer 
 
 ## 3. 実フレームの個別画像
 
-（追記予定）
+[実例の資料](2026-12-18-counting-qa-examples.md)の 4 問の秒のフレームを、1 枚ずつ jpg にした（2026-12-18、139 で切り出し）。
+
+- 取り方は x4 の置き換えの `read_frames_at`（`/mnt/HDD18TB/hayashi/2026_11_hayashi_onestreamer_window/repro/framesel/answer.py`）と同じ: フレーム番号 floor(秒 × fps)、cv2、元の画素（縮小なし）。jpg の品質 92
+- 保持した 8 枚のフレームの時刻は、p2 の出力の `frame_timestamps` と小数第 3 位まで一致した
+- 0061 の 60・61 秒は保持していない秒（x4 の判定は no）。比べるために切り出した
+- 一覧: [figures/2026-12-18-qa-sources/frames.csv](figures/2026-12-18-qa-sources/frames.csv)（ファイル名・設問・動画・秒・フレーム番号・時刻・大きさ・動画のパス）
+- 切り出したスクリプト: `/mnt/HDD18TB/hayashi/2026_12_hayashi_streamingbench_counting/outputs/2026-12-18_04-18-06_qa_sources/extract_frames.py`
+
+| 設問 | 動画 | 秒 | x4 の判定 | ファイル | フレーム番号 | 時刻 | 大きさ |
+|---|---|---|---|---|---|---|---|
+| realtime-2335 | sample_74_real | 145 | 保持 | [2335_sample_74_real_145s.jpg](figures/2026-12-18-qa-sources/2335_sample_74_real_145s.jpg) | 3476 | 144.978 | 1280×720 |
+| realtime-2335 | sample_74_real | 190 | 保持 | [2335_sample_74_real_190s.jpg](figures/2026-12-18-qa-sources/2335_sample_74_real_190s.jpg) | 4555 | 189.981 | 1280×720 |
+| realtime-0061 | sample_98_real | 49 | 保持 | [0061_sample_98_real_049s.jpg](figures/2026-12-18-qa-sources/0061_sample_98_real_049s.jpg) | 1468 | 48.982 | 1920×1080 |
+| realtime-0061 | sample_98_real | 60 | no | [0061_sample_98_real_060s.jpg](figures/2026-12-18-qa-sources/0061_sample_98_real_060s.jpg) | 1798 | 59.993 | 1920×1080 |
+| realtime-0061 | sample_98_real | 61 | no | [0061_sample_98_real_061s.jpg](figures/2026-12-18-qa-sources/0061_sample_98_real_061s.jpg) | 1828 | 60.994 | 1920×1080 |
+| realtime-0061 | sample_98_real | 62 | 保持（重複） | [0061_sample_98_real_062s.jpg](figures/2026-12-18-qa-sources/0061_sample_98_real_062s.jpg) | 1858 | 61.995 | 1920×1080 |
+| realtime-0065 | sample_83_real | 13 | 保持 | [0065_sample_83_real_013s.jpg](figures/2026-12-18-qa-sources/0065_sample_83_real_013s.jpg) | 389 | 12.980 | 1920×1080 |
+| realtime-0511 | sample_73_real | 98 | 保持（誤検出） | [0511_sample_73_real_098s.jpg](figures/2026-12-18-qa-sources/0511_sample_73_real_098s.jpg) | 2349 | 97.973 | 1280×720 |
+| realtime-0511 | sample_73_real | 115 | 保持 | [0511_sample_73_real_115s.jpg](figures/2026-12-18-qa-sources/0511_sample_73_real_115s.jpg) | 2757 | 114.990 | 1280×720 |
+| realtime-0511 | sample_73_real | 175 | 保持 | [0511_sample_73_real_175s.jpg](figures/2026-12-18-qa-sources/0511_sample_73_real_175s.jpg) | 4195 | 174.966 | 1280×720 |
+
+- x4 の判定そのもの（Qwen3-VL-4B）は、同じフレームを `min_pixels 3136`・`max_pixels 100352` に縮小して見ている。ここの画像は縮小前
+- 0511 の 98 秒の画像は、既存の[誤検出 15 枚の図](../experiments/figures/2026-12-15-x4-not-in-annotation-15.jpg)の 1 枚目と同じ絵だった（目で比べた）
 
 ## 4. プロンプトの全文・コード・計測値
 

@@ -1,0 +1,11 @@
+file,question_id,video,second,frame_index,frame_time,width,height,video_path
+2335_sample_74_real_145s.jpg,streamingbench-realtime-2335,sample_74_real,145,3476,144.978,1280,720,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_74/video.mp4
+2335_sample_74_real_190s.jpg,streamingbench-realtime-2335,sample_74_real,190,4555,189.981,1280,720,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_74/video.mp4
+0061_sample_98_real_049s.jpg,streamingbench-realtime-0061,sample_98_real,49,1468,48.982,1920,1080,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_98/video.mp4
+0061_sample_98_real_060s.jpg,streamingbench-realtime-0061,sample_98_real,60,1798,59.993,1920,1080,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_98/video.mp4
+0061_sample_98_real_061s.jpg,streamingbench-realtime-0061,sample_98_real,61,1828,60.994,1920,1080,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_98/video.mp4
+0061_sample_98_real_062s.jpg,streamingbench-realtime-0061,sample_98_real,62,1858,61.995,1920,1080,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_98/video.mp4
+0065_sample_83_real_013s.jpg,streamingbench-realtime-0065,sample_83_real,13,389,12.980,1920,1080,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_83/video.mp4
+0511_sample_73_real_098s.jpg,streamingbench-realtime-0511,sample_73_real,98,2349,97.973,1280,720,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_73/video.mp4
+0511_sample_73_real_115s.jpg,streamingbench-realtime-0511,sample_73_real,115,2757,114.990,1280,720,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_73/video.mp4
+0511_sample_73_real_175s.jpg,streamingbench-realtime-0511,sample_73_real,175,4195,174.966,1280,720,/mnt/HDD18TB/hayashi/data/StreamingBench/real/sample_73/video.mp4
