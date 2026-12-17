@@ -844,6 +844,13 @@ Answer with the option's letter from the given choices directly.
   - 記録との関係: 回数はフレームで数え、記録は細部の確認にだけ使う（元の「食い違ったらフレームを優先」のままだと、記録の書き方に回数が引っ張られるおそれ）
   - AI の懸念: 素の 4B に同じくフレームを渡した s1 は、5 枚以上で必ず少なく選んだ。OneStreamer-4B も 4B が元なので、プロンプトでどこまで変わるかは回さないと分からない
   - 文面は 2〜5 を決めたあと、全体を組み上げて見せる
+- **2. 説明の文の決定（林、2026-12-17。AI の案のまま）**: 1 文目（`The following frames are ordered from oldest to newest.`）を s4 の user にあった事実の説明に置き換え、画素の説明の文は OneStreamer のまま残す。system はどう数えるかと映画の定義、説明の文は目の前のフレームが何かという事実だけ、と分け、同じことを 2 か所に書かない
+
+  ```text
+  The following frames are candidates for movie clips inserted into this person's explanation, from the beginning of the video to the question time, ordered from oldest to newest. Each frame was taken at a moment when the video switched from the lecture to something else, so the number of frames is the largest possible number of insertions. They retain their decoded source pixels; only minimal border padding may be added to align them to the model patch grid.
+  ```
+
+  （訳: 以下のフレームは、この人の解説の途中に差し込まれた映画のクリップの候補で、動画の最初から質問の時刻までのものを古い順に並べている。どのフレームも、映像が講義から別のものに切り替わった瞬間に取ったもので、フレームの枚数は差し込みの回数としてありうる最大の数。これらのフレームはデコードした元の画素のままで、モデルのパッチの格子に合わせるため縁に少し余白を足すことがある）
 
 ## 未解決
 
