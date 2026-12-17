@@ -286,3 +286,4 @@ p2 の失点の大部分（候補 1 枚以上の 114 問で外した 63 問の�
 - **実行**: 139 の空いている A6000（GPU 0・1 で 2 本ずつ）。run-id は `<日時>-x4frames-<版>`
 - 5 枚以上で少なく数える方は `frame-index` だけが当たる。番号は枚数をほとんど教えることになり、機械的に選ぶ形に近づく（AI の注意。結果を見て扱いを話し合う）
 
+- 追記 5 の実行（2026-12-18）: `765beb0`（push 済み）、139 の RTX A6000（GPU 0・1）、5 つの版とも終了コード 0、読めない答え 0、OOM 0。run-id は `2026-12-18_00-11-15-x4frames-mem-note`・`2026-12-18_00-14-22-x4frames-mem-note-a4`・`2026-12-18_00-17-52-x4frames-interleave`・`2026-12-18_00-21-00-x4frames-mem-last`・`2026-12-18_00-24-07-x4frames-frame-index`。170 問で mem-note 105、mem-note-a4 108、interleave 98、mem-last 92、**frame-index 146**（Counting 82.90、Real-Time 88.44）（p2 107、機械的 155）。候補を超えた問は frame-index だけが 41 → 8 に減り、ほかは 34〜48。frame-index の答えは機械的な答えと 105/114 問で一致。扱いは林と話し合う。結果は [実験の記録](../experiments/2026-12-18-onestreamer-x4-frames-memory-variants.md)
