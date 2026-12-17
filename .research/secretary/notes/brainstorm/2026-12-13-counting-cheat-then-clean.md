@@ -858,6 +858,9 @@ Answer with the option's letter from the given choices directly.
   - 林の理由: 説明の文に「フレームの枚数は差し込みの回数としてありうる最大の数」とあるので、モデルが「入力されたフレームがないから最大は 0 枚」と判断することを期待する
   - AI が出した案は A（説明の文を「候補は 0 枚、ありうる最大は 0」に替える）で、ほかに B（枠ごと外す）。AI は A を推したが、A は実質 0 を教える形で機械的に選ぶのとほとんど変わらない、とも書いた。C の方が「OneStreamer 自身に判断させる」という意図に合う
   - 実装の注意 [コード]（AI、2026-12-17）: `engine.py` の `generate_chat` は画像が空でも processor には `None` を渡すが、記録用の `inputs["image_grid_thw"]` は画像がないと項目がなく、そこで止まりそう。0 枚の問を通すには、ここを直す必要がある
+- **5. 質問と選択肢の部分の決定（林、2026-12-17。AI の案 A のまま）**: `build_question_text` の形（`Question:` 〜 `Answer with ONLY the single uppercase letter of the correct option.` 〜 `Best option:(`）をそのまま使う。数え方の 1 文を質問の直前に足す案（B）は取らない
+  - AI の理由: 数え方と一番近い選択肢を選ぶことは system に入れたので、ここにも書くと 2 か所に書くことになる。採点と本来の OneStreamer との条件にも関わる
+  - AI の懸念: system の指示は長い記録とフレームの後ろの質問から遠い。効いていないようなら B を試す
 
 ## 未解決
 
