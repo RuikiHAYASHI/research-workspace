@@ -2,7 +2,7 @@
 date: 2026-12-17
 project: agentic-streaming-videoqa
 type: experiment-spec
-status: approved
+status: implemented
 topic: OneStreamer の答える段階で、映画の差し込みの 170 問だけ、直近 16 枚を x4 の判定の no → yes の秒のフレームに置き換える（文章の記録は残す）。本来の OneStreamer と比べる
 ---
 
@@ -175,3 +175,13 @@ repro/framesel/
 - 1 回の実行で、フレーム選択と推論を両方回すか、どちらか片方だけを回すかを変えられる
 
 今回の実装は、判定を `2026_12_hayashi_streamingbench_counting` で済ませた出力を読み、答える段階だけを OneStreamer の repro のスクリプトで回す。一本にまとめるときの設計は別の spec で決める
+
+## 実装と実行の記録（2026-12-17）
+
+- 実装: `exp/frame-select` の `0a4fa2f`（push 済み、`origin/exp/frame-select` を作った）。変えたのは §4.2 の 6 ファイル（`prompts.py`・`engine.py`・`answer.py`・`common.py`・`run.sh`・`score_x4.py`）。§4.2 で変えないとしたものは変わっていない
+- §4.2 にない足し算: `answer.py` に、確かめ用に特定の問だけを回す `--sample-ids` を足した（§6 の `baseline16` の数問と smoke に使った）。`common.py` に x4 の判定の `answers.jsonl` の場所 `X4_JUDGE_ANSWERS` を置いた
+- 組み立てた会話の文（画像を除く）を、モデルを呼ばずに出して §2 の 6 と一致することを確かめた
+- `baseline16` の 3 問（realtime-1162・1164・1216）: 本来の予測と 3/3 一致、入力トークン数も同じ
+- smoke: 1216（1920×1080 で 12 枚）は 27,261 トークン・GPU メモリの最大 15,136 MiB・時刻の差は最大 0.025 秒・答え `A`。1162（候補 0 枚）は画像のトークン 0・答え `D`
+- 170 問: 139 の RTX A6000（GPU 0）、run-id `2026-12-17_17-31-01-x4frames`、終了コード 0、読めない答え 0、OOM 0。**92/170（本来の OneStreamer も 92/170）**。結果は [実験の記録](../experiments/2026-12-17-onestreamer-x4-frames-counting.md)
+
