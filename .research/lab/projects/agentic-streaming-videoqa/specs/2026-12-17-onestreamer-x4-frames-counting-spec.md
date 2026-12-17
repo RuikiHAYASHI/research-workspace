@@ -185,3 +185,19 @@ repro/framesel/
 - smoke: 1216（1920×1080 で 12 枚）は 27,261 トークン・GPU メモリの最大 15,136 MiB・時刻の差は最大 0.025 秒・答え `A`。1162（候補 0 枚）は画像のトークン 0・答え `D`
 - 170 問: 139 の RTX A6000（GPU 0）、run-id `2026-12-17_17-31-01-x4frames`、終了コード 0、読めない答え 0、OOM 0。**92/170（本来の OneStreamer も 92/170）**。結果は [実験の記録](../experiments/2026-12-17-onestreamer-x4-frames-counting.md)
 
+## 追記 1: 質問の直前に数え方の 1 文を足す版 p2（林が決定 2026-12-17）
+
+最初の版（p1 とする。§2 の 6）は 92/170 で、候補 0 枚の 56 問のうち 15 問が 0 を避けて 0 の次に小さい選択肢を選び、候補 1〜4 枚の 43 問のうち 26 問が候補の数を超えて答えた（[記録](../experiments/2026-12-17-onestreamer-x4-frames-counting.md)）。AI の読みは、system の数え方の指示が長い記録と画像の前にあって質問から遠く、守られていない、というもの。§9 の 5 で「効いていないようなら B を試す」としていた手を取る。
+
+- **版 p2** = p1 に、`</RECENT_VISUAL_CONTEXT>` の直後・`Question:` の直前に次の 1 文を足す。ほかは p1 と同じ
+
+  ```text
+  Count the candidate frames above as described in the system prompt, and choose the option closest to that count.
+  ```
+
+  （訳: 上の候補のフレームを system に書いたとおりに数え、その数に一番近い選択肢を選んでください）
+- 「フレームがなければ 0」は書かない（林、2026-12-17。4 番で C を選んだ意図どおり、モデルに判断させる）
+- **実装**: `answer.py` に `--x4-prompt {p1,p2}`（既定 p1。最初の実行と同じ）を足す。足す 1 文は `prompts.py` に `MOVIE_CANDIDATE_QUESTION_PREFIX` として置き、`build_question_text(sample)` の前に改行でつなぐ（`engine.py` は変えない）。出力の問ごとの項目に `x4_prompt` を足す
+- **実行**: 139 の空いている A6000 1 枚で 170 問 → `score_x4.py`。run-id は `<日時>-x4frames-p2`
+- **見方**: p1（92/170）と本来の OneStreamer（92/170）と並べる。特に候補 0 枚の問で 0 を選ぶか、候補 1〜4 枚の問で候補の数を超えるかが減るか
+
