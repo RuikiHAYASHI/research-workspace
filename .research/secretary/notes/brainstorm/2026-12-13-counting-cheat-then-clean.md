@@ -861,6 +861,7 @@ Answer with the option's letter from the given choices directly.
 - **5. 質問と選択肢の部分の決定（林、2026-12-17。AI の案 A のまま）**: `build_question_text` の形（`Question:` 〜 `Answer with ONLY the single uppercase letter of the correct option.` 〜 `Best option:(`）をそのまま使う。数え方の 1 文を質問の直前に足す案（B）は取らない
   - AI の理由: 数え方と一番近い選択肢を選ぶことは system に入れたので、ここにも書くと 2 か所に書くことになる。採点と本来の OneStreamer との条件にも関わる
   - AI の懸念: system の指示は長い記録とフレームの後ろの質問から遠い。効いていないようなら B を試す
+- **spec へ（2026-12-17）**: 上の決定と、林が承認した組み上げたプロンプトを [spec（draft）](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-17-onestreamer-x4-frames-counting-spec.md) にまとめた
 
 ## 未解決
 
@@ -879,6 +880,7 @@ Answer with the option's letter from the given choices directly.
 
 ## 関連
 
+- [spec: OneStreamer の直近 16 枚を x4 の no → yes のフレームに置き換える（draft、2026-12-17）](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-17-onestreamer-x4-frames-counting-spec.md)
 - [spec: 答える段階で、VLM に選択肢を選ばせる（implemented、2026-12-15）](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-15-streamingbench-counting-vlm-choice-spec.md)
 - [実験の記録: VLM で選ぶ形 s1 を x4 の 170 問で（104/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4.md)
 - [実験の記録: VLM で選ぶ形 s1 を 8B で（126/170）](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s1-x4-8b.md)

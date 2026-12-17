@@ -1,0 +1,163 @@
+---
+date: 2026-12-17
+project: agentic-streaming-videoqa
+type: experiment-spec
+status: draft
+topic: OneStreamer の答える段階で、映画の差し込みの 170 問だけ、直近 16 枚を x4 の判定の no → yes の秒のフレームに置き換える（文章の記録は残す）。本来の OneStreamer と比べる
+---
+
+# OneStreamer の直近 16 枚を、x4 の判定の no → yes のフレームに置き換える
+
+## 1. 目的と経緯
+
+- チートありの Counting では、1 秒 1 枚の映画か否かの判定（x4）で no → yes の秒を求め、回数に一番近い選択肢を機械的に選ぶと 155/170 になった。ただしこれは OneStreamer を介さない別の経路
+- 林の方針（2026-12-17）: これまでの実験で選んだフレームを、OneStreamer の答える段階の入力（直近 16 枚）と置き換える。**目的は、OneStreamer に組み込んだ最終の形の点数を出すこと**
+- 形は OneStreamer v2（[spec](2026-12-08-onestreamer-v2-counting-frame-select-spec.md)）と同じ。置き換えるフレームを、v2 のカットの切り替わりから x4 の no → yes に替える。12/11 の MTG の「変えるのはプロンプトとフレーム選択だけ」の範囲に入る
+- 設計は 2026-12-17 に林と 1 つずつ話し合って決めた。経緯と根拠は [壁打ちメモ](../../../../secretary/notes/brainstorm/2026-12-13-counting-cheat-then-clean.md) の「選んだフレームを OneStreamer の直近 16 枚と置き換える（林、2026-12-17）」
+
+## 2. 手法（決定事項）
+
+1. **対象**: StreamingBench Real-Time の映画の差し込みの 170 問（sample_71〜103 の 33 本、質問は `How many times in total have movie clips been inserted during this person's explanation so far?`）だけ。ほかの Counting 23 問と、Counting 以外の 2,307 問は本来の OneStreamer の予測のまま（回さない）
+2. **フレーム**: x4 の判定の実行（[§3](#3-データ)）で、質問の時刻より前に no → yes になった各秒 k のフレームを 1 枚ずつ、古い順に入れる。16 枚には揃えず、候補の数だけ入れる（0〜15 枚）。フレームは判定と同じ取り方（フレーム番号 floor(k × fps)、fps は cv2 の値）
+3. **候補が 0 枚の 56 問**: 画像なしで OneStreamer に答えさせる。`<RECENT_VISUAL_CONTEXT>` の枠と説明の文はそのまま残し、フレームを 1 枚も続けない（林: 説明の文に「枚数がありうる最大の数」とあるので、モデルが「フレームがないから最大は 0」と判断することを期待する）
+4. **文章の記録**: 本来の OneStreamer（窓 32 秒、86.28 の実行）の `memory_text` をそのまま入れる（v2 と同じ。回し直しても 250/250 で同じだった）
+5. **答えるモデルと設定**: OneStreamer-4B（86.28 の実行と同じ重み）、bf16、flash_attention_2、greedy、出力の上限 16 トークン、`recent_resize_policy='source_pixels'`（元の画素、パッチの格子に合わせる余白だけ）。採点は `score_prediction`
+6. **プロンプト**（林が 2026-12-17 に承認）
+
+   **system**（新しく `MOVIE_CANDIDATE_QA_SYSTEM` として足す）:
+
+   ```text
+   You answer a multiple-choice question about a video after the observation period has ended.
+   You receive two evidence sources:
+   1. A causal textual memory produced while the video was playing, without access to the current question. It may be incomplete or imperfect.
+   2. Candidate frames kept while the video was playing, ordered from oldest to newest with timestamps. Each frame is one candidate insertion of a movie clip.
+
+   The same movie may be inserted more than once. A frame counts as a separate insertion even if it shows the same movie as another frame.
+
+   A movie scene is footage from a film: a photographed or animated shot in which actors or animated characters appear in the story world of the film, with cinematic framing and lighting. It is often shown in widescreen with black bars at the top and bottom.
+   The lecture also inserts other material that is not a movie scene: pages of text (including a film script), notes, diagrams, title cards, photos of sets or of filmmaking, and recordings of people teaching or talking to the camera.
+
+   Count the insertions from the candidate frames, not from the memory. Look at each frame on its own, without comparing it with the other frames. Count every frame, even if it shows the same movie as another frame. Leave out a frame only if you are sure it is one of the other materials listed above. If you are not sure, count it. Use the memory only to check details of a frame. Then choose the option closest to that count, and output only its option letter.
+   ```
+
+   - 土台は v2 の `KEY_FRAME_QA_SYSTEM`（証拠が 2 つあると説明する OneStreamer の書き方）。映画の定義の 2 段落と数え方の文は、s4（`2026_12_hayashi_streamingbench_counting` の `sbcount/vlm_choice.py` の `PROMPTS["s4"]`）の文をそのまま使う
+   - 「同じ映画が 2 回以上〜」の 2 文（s2 で足した文）は、数え方に近いので system に置く
+   - フレームの説明から v2 の「without access to the current question」は外す（x4 の判定は質問の中身に合わせて作ったので、事実と違うことを伝えない）。記録は本当に質問を知らないので、OneStreamer の文のまま
+
+   **user**（組み立ては `engine.answer` のまま。変えるのは `<RECENT_VISUAL_CONTEXT>` の最初の説明の文だけ）:
+
+   ```text
+   <LONG_TERM_VIDEO_MEMORY> …本来の OneStreamer の記録… </LONG_TERM_VIDEO_MEMORY>
+   <RECENT_VISUAL_CONTEXT>
+   The following frames are candidates for movie clips inserted into this person's explanation, from the beginning of the video to the question time, ordered from oldest to newest. Each frame was taken at a moment when the video switched from the lecture to something else, so the number of frames is the largest possible number of insertions. They retain their decoded source pixels; only minimal border padding may be added to align them to the model patch grid.
+   <20.979s>[画像]
+   <49.967s>[画像]
+   …（候補 0 枚の問では、ここに何も入らない）
+   </RECENT_VISUAL_CONTEXT>
+   Question:
+   How many times in total have movie clips been inserted during this person's explanation so far?
+   Options:
+   A. …
+   B. …
+   C. …
+   D. …
+   Answer with ONLY the single uppercase letter of the correct option.
+   Best option:(
+   ```
+
+   - 説明の文の最初の 2 文を、新しく `MOVIE_CANDIDATE_DESCRIPTION` として足し、`recent_description` に渡す。3 文目（画素の説明）は `engine.answer` が今までどおり付ける
+   - 各フレームの前の時刻は OneStreamer のまま（`<{フレーム番号 / fps:.3f}s>`）。k 秒のフレームなので、ほぼ k 秒（33 本は 29.97 fps が 27 本、23.976 fps が 6 本。例の sample_75 は 23.976 fps で、21 秒は `<20.979s>`）
+   - 質問と選択肢の部分（`build_question_text`）は変えない
+
+## 3. データ
+
+- 判定: `2026_12_hayashi_streamingbench_counting` の x4 の実行 `outputs/2026-12-14_17-10-09_x4_all/answers.jsonl` の `rising_seconds`（問ごとの、質問の時刻より前の no → yes の秒）。判定はやり直さない
+  - 170 問、候補 0 枚の問 56（正解はすべて 0）、1 問の最大は 15 枚。機械的に選ぶと 155/170
+- 問・選択肢・正解・記録: 本来の OneStreamer の予測ファイル（v2 の `common.py` の `BASELINE_PREDICTIONS`、`merged-recon2-3-4-predictions.jsonl`）
+- 画像の大きさ [データ]: 170 問のうち **119 問は 1920×1080 の動画**（1 枚 約 2,040 トークン）、51 問は 1280×720（1 枚 約 920 トークン）。元の画素で入れるので、VLM で選ぶ形（1280×704 に揃えた）とは大きさが違う
+- 入力の大きさの見積もり: 一番大きいのは sample_77 の問（streamingbench-realtime-1216、1920×1080 で 12 枚、記録 2,593 トークン）で約 2.7 万トークン。本来の直近 16 枚は、170 問で最大 35,718 トークン。どの問も本来の入力より小さくなる見込み
+
+## 4. 実装
+
+### 4.1 リポジトリ
+
+- OneStreamer の worktree `/mnt/HDD18TB/hayashi/2026_11_hayashi_onestreamer_window`、ブランチ `exp/frame-select`（基準 commit `51dd164`）。v2 の答える段階（`repro/framesel/answer.py`）に新しいモードを足す
+- 139 で直して commit し、push する（`origin` = `RuikiHAYASHI/2026_11_hayashi_onestreamer`、非公開）。`exp/frame-select` はまだ push していないので、最初の push で上流を作る
+- Python は `/mnt/HDD18TB/hayashi/envs/onestreamer-eval`
+
+### 4.2 足すもの・変えるもの
+
+```text
+Eval/Proactive_Eval/OneStreamer/src/onestreamer/
+  prompts.py     足す: MOVIE_CANDIDATE_QA_SYSTEM、MOVIE_CANDIDATE_DESCRIPTION（§2 の 6）
+  engine.py      直す: generate_chat の記録用の image_grid_thw を、画像がないときも止まらないようにする（空の一覧を入れる）
+repro/framesel/
+  answer.py      足す: --mode x4（§4.3）
+  run.sh         足す: STAGE に x4
+  score_x4.py    新規: GPU なし。§5 の数字を出す
+```
+
+- 今あるモード（`v2`・`baseline16`）の動きは変えない。`engine.py` の直しは、画像があるときの値を変えない
+- `prompts.py` の既存のプロンプト、`build_question_text`、`score_prediction`、記録の作り方（`caption_video.py` など）は変えない
+
+### 4.3 `--mode x4` の約束
+
+- 対象の問: Counting の 193 問のうち、質問が `MOVIE_QUESTION`（`common.py`）の 170 問
+- フレーム: `--judge-answers`（既定は §3 の x4 の `answers.jsonl`）から `sample_id` ごとの `rising_seconds` を読み、`read_frames_at(動画, [float(k) for k in rising_seconds])` で取り出す（今の関数のまま。floor(k × fps)）。170 問すべての `sample_id` が見つからなければ止める
+- `engine.answer(system=MOVIE_CANDIDATE_QA_SYSTEM, memory_text=row["memory_text"], recent_frames=フレーム, question_text=build_question_text(sample), max_tokens=16, recent_resize_policy="source_pixels", recent_description=MOVIE_CANDIDATE_DESCRIPTION)`
+- 出力の項目は今の `answer.py` と同じ（`frame_count`・`frame_timestamps`・`frame_sizes`・トークン数・GPU メモリの最大・時間・`baseline_prediction`・`baseline_hit` など）に、`rising_seconds` と `judge_answers`（読んだファイル）を足す
+- OOM は今と同じく記録して次の問へ進み、不正解として数える（見積もりでは起きない）
+
+### 4.4 出力
+
+- 1 回の実行の run-id は `<YYYY-MM-DD_HH-MM-SS>-x4frames` にする。出力は `Eval/outputs/OneStreamer-4B/streamingbench/<run-id>/answer/x4/shard-<k>-of-<n>.jsonl`（今の `answer.py` と同じ置き方。済んだ問は読み飛ばす）
+- `score_x4.py` の出力は同じ run-id の `analysis/summary.md` と `analysis/summary.json`
+
+## 5. 採点と比べ方
+
+比べる相手は**本来の OneStreamer だけ**（記録＋直近 16 枚、窓 32 秒、86.28 の実行。映画の差し込み 170 問で 92/170）（林、2026-12-17）。
+
+- 正答率（小数第 2 位）: 170 問、候補 0 枚の 56 問、候補 1 枚以上の 114 問、Counting 193 問（23 問は本来の予測）、Real-Time 2,500 問（170 問だけ本来の予測を置き換える）
+- 問ごとの移り変わり（170 問）: 両方正解・本来だけ正解・今回だけ正解・両方不正解
+- 答えた数 − 正解の分布（少ない・ちょうど・多い）。候補の枚数ごと（0 / 1〜4 / 5 枚以上）にも分ける。素の 4B で選ばせた s1 が 5 枚以上で必ず少なく選んだので、同じことが起きるかを見る
+- 答えた数と候補の枚数の比べ（少ない・同じ・多い）
+- 読めない答え（`parsed_output` が空）の数
+- 入力トークン数、画像のトークン数、1 問の時間、GPU メモリの最大（本来の直近 16 枚の値と並べる）
+- 参考として、同じ x4 の判定で機械的に選んだ答え（155/170）を問ごとの表に並べる。比べる相手としては扱わない
+
+## 6. 成功条件
+
+**実装の成功**（実装の段階で確かめる）
+
+- `--mode baseline16` で数問回し、今までの予測と一致する（`engine.py` の直しで本来の動きが変わっていない）
+- smoke（GPU 1 枚）で次の 2 問を回す
+  - 入力が一番大きい問（streamingbench-realtime-1216、1920×1080 で 12 枚）: メモリに収まる、`frame_timestamps` が `rising_seconds` とほぼ同じ（差が 1 フレーム未満）、記号が読める
+  - 候補 0 枚の問を 1 問: 画像なしで止まらずに答える、`visual_tokens` が 0、記号が読める
+- 1 問ぶんの組み立てた会話の文（画像を除く）を出して、§2 の 6 の文面と一致することを目で確かめる
+- diff で、§4.2 で変えないとしたものが変わっていないことを確かめる
+
+**研究上の結果**（よし悪しの基準は置かない。上がっても下がっても報告する）
+
+- §5 の数字を本来の OneStreamer と並べて報告する。そのうえで、プロンプトを直すかなどを林と決める
+
+## 7. 実行の許可
+
+- 回すもの: `baseline16` の数問 → §6 の smoke（2 問）→ 170 問 → `score_x4.py`
+- 回す場所: **139 の RTX A6000 1 枚**（AI の案、未承認）。理由: 143 には OneStreamer の worktree・重み・環境がない。119 問は 1920×1080 で、入力が最大で約 2.7 万トークンになり、A4000（16GB）には載らないおそれがある（本来の直近 16 枚は 3.3 万トークンで最大 17,712 MiB）。本来の 86.28 の実行も 139 の A6000 だった。回す前に `nvidia-smi` で空きを確かめ、tmux の中で回す
+- 実行の許可: **未承認**（spec の承認とは別に、林の指示を待つ）
+
+## 8. 対象外
+
+- 判定（x4）・no → yes の求め方の変更、ほかの判定（m4・x1・x5）にかけること
+- ほかの Counting 23 問と Counting 以外の問を回すこと
+- 枚数を 16 枚に揃える・yes の続きを全部入れるなど、フレームの選び方の別の形
+- 文章の記録を外す・作り直すこと
+- 画像を縮めること
+- OneStreamer の `local_runner.py`（公式の評価の流れ）への振り分けの組み込み。今回は v2 と同じく、既存の記録を問ごとに入れる repro のスクリプトで回す（同じ記録なので、組み込んだときと答えは同じになる）
+- v2 や VLM で選ぶ形（s1〜s4）との比べ
+- プロンプトの別の版（数え方の 1 文を質問の直前に足す、時刻を番号に替えるなど）。結果を見て、この spec に追記して林と決める
+
+## 9. 林に確かめたいこと（承認の前に）
+
+1. **画像は元の画素のまま**（119 問は 1920×1080）でよいか。会話の中で「元の 1280×720」と説明したのは誤りで、170 問のうち 1280×720 は 51 問だけだった。AI の案は、本来の OneStreamer と同じく元の画素のまま（最終の形の点数を出すので、本来の入力の作り方を崩さない）
+2. **回す場所は 139 の A6000** でよいか（§7）
