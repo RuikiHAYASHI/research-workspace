@@ -819,6 +819,27 @@ Answer with the option's letter from the given choices directly.
 - **定義の 1 段落目（映画らしさの説明）の扱い**: AI は、残すと「映画らしく見えないものは外す」引っ張りが残るとして、2 段落目だけ残す案（B）を推した。林は 2 段落とも残した全文を見て、そのまま 8B で回すと決めた（2026-12-15）→ 版 s4（[spec 追記 4](../../../lab/projects/agentic-streaming-videoqa/specs/2026-12-15-streamingbench-counting-vlm-choice-spec.md)）
 - **s4 の結果 [データ]**: 151/170（s3 は 147、機械的 155）。外さなくてよい 85 問で外した問 14 → 9、外すべき 29 問で正しく外した問 20 → 19。残る失点の中心は sample_90・91 で作品でまとめる問（[記録](../../../lab/projects/agentic-streaming-videoqa/experiments/2026-12-15-streamingbench-counting-vlm-choice-s4-x4-8b.md)）
 
+### 選んだフレームを OneStreamer の直近 16 枚と置き換える（林、2026-12-17）
+
+**林の方針**: これまでの実験で選んだフレームを、OneStreamer の答える段階の入力（直近 16 枚）と置き換える。
+
+**AI の整理**: 形は v2 と同じで、置き換えるフレームを x4 の判定の no → yes の秒に替えるもの。v2 の答える段階（OneStreamer の worktree `2026_11_hayashi_onestreamer_window` の `exp/frame-select`、`repro/framesel/answer.py`）は、残した時刻の一覧を受けて直近 16 枚を置き換える作りなので、時刻の一覧の出どころを替えれば使える。12/11 MTG の「変えるのはプロンプトとフレーム選択だけ」の範囲に入る。
+
+**決定（林、2026-12-17）**
+
+- 目的: OneStreamer に組み込んだ最終の形の点数を出す（AI は「OneStreamer-4B が選んだフレームで数えられるか」を確かめる実験として置く案を出した）
+- 判定: x4（`outputs/2026-12-14_17-10-09_x4_all/`、機械的に選んで 155/170）
+- フレーム: no → yes の秒の 1 枚（差し込み 1 回につき 1 枚）。16 枚には揃えず、候補の数だけ入れる（多い問で 15 枚）
+- 対象: 映画の差し込みの 170 問だけ。ほかの Counting 23 問は OneStreamer 本来のまま
+- 候補が 0 枚の 56 問: 画像なしで OneStreamer に答えさせる（VLM で選ぶ形では機械的に 0 を選んだが、ここでは変える）
+- 文章の記録（memory_text）も入れる（v2 と同じ）
+- 比べる相手: 本来の OneStreamer だけ（記録＋直近 16 枚、Real-Time 86.28、映画の差し込み 170 問で 92/170）
+- 答えるときのプロンプト: これから考える（未決）
+
+**未決**
+
+- 答えるときのプロンプト（system、`<RECENT_VISUAL_CONTEXT>` の説明の文、各フレームの前の時刻 `<12.000s>` を残すか、画像なしの問での書き方）
+
 ## 未解決
 
 - 判定は 4B で十分か（判定を 8B で回して確かめる。回答のプロンプトの改善の後）
