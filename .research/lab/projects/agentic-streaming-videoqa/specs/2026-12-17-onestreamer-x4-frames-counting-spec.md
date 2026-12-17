@@ -255,3 +255,34 @@ p2 の失点の大部分（候補 1 枚以上の 114 問で外した 63 問の�
 - **実行**: 139 の空いている A6000 1 枚。run-id は `<日時>-x4frames-p2-nomem`
 - 追記 4 の実行（2026-12-17）: `8f30cea`（push 済み）、139 の RTX A6000（GPU 0）、run-id `2026-12-17_19-23-12-x4frames-p2-nomem`、終了コード 0、読めない答え 0。候補を超えた問は p2 の 41 → 10、記号の正答は 51 → 86（1〜4 枚 14 → 39、5 枚以上 37 → 47）。結果は [実験の記録](../experiments/2026-12-17-onestreamer-x4-frames-nomem-check.md)
 
+## 追記 5: 記録を入れた条件で正答率を上げる版を全部試す（林が決定 2026-12-18）
+
+記録を外すと候補を超えた問が 41 → 10 に減り、上限を超える原因の中心は記録だった（追記 4）。最終の形は記録を入れる（林）ので、記録を入れたまま正答率を上げる方法を考えた。AI が挙げた案（[壁打ちメモ](../../../../secretary/notes/brainstorm/2026-12-13-counting-cheat-then-clean.md)の「記録を入れた条件で正答率を上げる方法」）を、林の決定で全部試してから分析する（林「実行時間もそんなに使わないから全パターン試してみてから分析してみよう」）。
+
+- **どの版も p2 から 1 か所だけを変える**（記録は入れる）。**170 問すべて**で回し、p2（107/170）・本来の OneStreamer（92/170）と並べる
+- 文面と細部は AI の下書き（試す版として回し、結果を見て林と分析する）。カウンティング一般に通じるよう、映画に限らない書き方にした
+
+| 版 | 案 | p2 から変えるところ |
+|---|---|---|
+| `mem-note` | P1 | p2 の足した 1 文を、次の文に置き換える |
+| `mem-note-a4` | P2 | `mem-note` の文 ＋ 答え方を a4（`Count:`・`Answer:`、追記 3）にする |
+| `interleave` | M1 | 記録の `EVENT_CAPTIONS` の行のうち、最初の候補のフレームより後に書かれた行を、記録の枠から外して、各候補のフレームの直後に置く（記録の行は全部入れたまま、並べ方だけ変える） |
+| `mem-last` | M2 | 記録の枠を、`<RECENT_VISUAL_CONTEXT>` の後ろ・質問の前に移す |
+| `frame-index` | N1 | 各フレームの前の時刻の後ろに `Frame i of n` を足す（`<20.979s> Frame 1 of 5`） |
+
+- **`mem-note` の文**（p2 の `Count the candidate frames above as described in the system prompt, and choose the option closest to that count.` の代わり）
+
+  ```text
+  Count the candidate frames above as described in the system prompt. The memory describes shots and scenes one by one, and a single insertion often contains several films or scenes, so the number of memory entries is not the number of insertions. The count cannot be larger than the number of candidate frames. Choose the option closest to that count.
+  ```
+
+- **`interleave` の細部**
+  - 記録の行の時刻は、行の最初の括弧（書いた時刻、例 `[173s-174s]` の 173 秒）で決める。候補のフレームの時刻 t_k 以上・次のフレームの時刻未満に書かれた行を、k 枚目の直後に置く（最後のフレームの後は質問の時刻まで）。最初のフレームより前に書かれた行と `SEMANTIC_SUMMARIES` は記録の枠に残す
+  - フレームの直後に置く形: `<MEMORY_FROM_THIS_FRAME>` 〜 `</MEMORY_FROM_THIS_FRAME>` で囲む（行がなければ置かない）
+  - 説明の文の最後（画素の文の前）に 1 文足す: `After each frame, the memory entries written from that frame until the next frame are listed; they can describe several shots of the same insertion and the lecture after it. `
+- **`mem-note-a4` の読み方**: 追記 3 と同じ（`Count:` の整数と `Answer:` の記号。読めない答えは不正解として数える）
+- **実装**: `answer.py` の `--x4-prompt` に 5 つの版を足す。`mem-note`・`mem-note-a4` は `engine.answer` に渡す質問の文だけを変える。`interleave`・`mem-last`・`frame-index` は、`engine.answer` と同じ会話を組み立てる関数を `repro/framesel/` に置き、そこで並べ方を変えて `engine.generate_chat` を呼ぶ。この関数は、変えない設定で `engine.answer` と同じ会話になることを確かめてから使う
+- **比べ方**: 版ごとに `score_x4.py`（170 問）を出し、版を並べる集計 `compare_x4.py`（GPU なし）で、正答（170 問・候補 0 枚・1〜4 枚・5 枚以上）、答えが候補を超えた問、候補より少ない問、記録の作品の行が候補より多い問で超えた問を並べる。参考として、p2 の答えを候補の枚数で頭打ちにした値（O1、計算だけ）も並べる
+- **実行**: 139 の空いている A6000（GPU 0・1 で 2 本ずつ）。run-id は `<日時>-x4frames-<版>`
+- 5 枚以上で少なく数える方は `frame-index` だけが当たる。番号は枚数をほとんど教えることになり、機械的に選ぶ形に近づく（AI の注意。結果を見て扱いを話し合う）
+
