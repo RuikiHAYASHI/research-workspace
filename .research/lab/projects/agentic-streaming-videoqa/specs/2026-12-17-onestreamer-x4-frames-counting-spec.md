@@ -200,4 +200,5 @@ repro/framesel/
 - **実装**: `answer.py` に `--x4-prompt {p1,p2}`（既定 p1。最初の実行と同じ）を足す。足す 1 文は `prompts.py` に `MOVIE_CANDIDATE_QUESTION_PREFIX` として置き、`build_question_text(sample)` の前に改行でつなぐ（`engine.py` は変えない）。出力の問ごとの項目に `x4_prompt` を足す
 - **実行**: 139 の空いている A6000 1 枚で 170 問 → `score_x4.py`。run-id は `<日時>-x4frames-p2`
 - **見方**: p1（92/170）と本来の OneStreamer（92/170）と並べる。特に候補 0 枚の問で 0 を選ぶか、候補 1〜4 枚の問で候補の数を超えるかが減るか
+- 追記 1 の実行（2026-12-17）: `053b17b`（push 済み）、139 の RTX A6000（GPU 0）、run-id `2026-12-17_17-58-28-x4frames-p2`、終了コード 0、読めない答え 0、OOM 0。**107/170**（p1・本来 92/170）、Counting 62.69、Real-Time 86.88。候補 0 枚の問は 56/56 に戻ったが、候補 1〜4 枚の問で候補の数を超える癖は残った（27/43）。結果は [実験の記録](../experiments/2026-12-17-onestreamer-x4-frames-counting-p2.md)
 
