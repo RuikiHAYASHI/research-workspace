@@ -99,3 +99,13 @@ tags: [onestreamer, streamingbench, counting, x4, frame-replace, memory, prompt]
   - mem-last: `2026-12-18_00-21-00-x4frames-mem-last`
   - frame-index: `2026-12-18_00-24-07-x4frames-frame-index`
 - 版を並べた表: `repro/framesel/compare_x4.py --out-id 2026-12-18_00-30-00-x4frames-compare --p2-run-id 2026-12-17_17-58-28-x4frames-p2 --variant ...`。出力は OneStreamer の worktree の `Eval/outputs/OneStreamer-4B/streamingbench/2026-12-18_00-30-00-x4frames-compare/analysis/compare.md` と `compare.json`
+
+## 林の決定（2026-12-18）
+
+**frame-index は最終の形にせず、参考の値（146/170）として残す。**
+
+林の考え：
+- 入力するフレームの扱いが変わるなら、プロンプトも変えなければならない。だから、入力を説明する変更には正当性がある
+- 「フレームのインデックスを足しました」には正当性がない
+
+線引きは、変えてよいのは入力の説明までで、入力に答えの手がかりを足すことは対象外。詳しくは [spec 追記 5](../specs/2026-12-17-onestreamer-x4-frames-counting-spec.md) の「frame-index の扱い」。
