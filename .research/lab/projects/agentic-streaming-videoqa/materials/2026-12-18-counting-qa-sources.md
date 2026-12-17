@@ -171,4 +171,197 @@ REC は選択肢なしで、数字の一致で採点する。元の OneStreamer 
 
 ## 4. プロンプトの全文・コード・計測値
 
-（追記予定）
+### 4.1 どの文が「実際に送った文」か
+
+| 段階 | 全文の出どころ | 実際に送った文として確かめたか |
+|---|---|---|
+| x4 の判定 | 判定の出力（`judge/<動画>.json` の `config.chat_text`）に、chat template を通した後の文がそのまま残っている | 確かめた（下の全文はそのファイルから写した） |
+| 文章記録・元の OneStreamer・p2・p2-nomem | コードの定数と組み立ての関数から写した | 組み立て後の文を保存したファイルはない。p2・p2-nomem は 12/17 に組み立てた文をモデルを呼ばずに出して目で確かめたが（実行の記録）、その出力は残していない。文章記録と元の OneStreamer は組み立て後の文を見ていない（未確認） |
+
+- 画像は `[画像]`、文の差し込み口は `{…}` と書いた
+- 元の OneStreamer・p2・p2-nomem の user は、文と画像を別々の要素として並べた一覧（`engine.answer`）。要素のあいだに何が入るか（改行の有無）は Qwen3-VL の chat template による。下では要素ごとに改行して書いた（要素のつなぎ方は未確認）
+
+### 4.2 コードの場所（139）
+
+| 段階 | コード | 版 |
+|---|---|---|
+| 文章記録 | `/mnt/HDD18TB/hayashi/2026_11_hayashi_onestreamer_recon/Eval/Proactive_Eval/OneStreamer/src/onestreamer/`: `prompts.py`（`V50_TRAINING_CAPTION_SYSTEM`・`CAPTION_CONTROL_PROTOCOLS`）、`caption_video.py`（`VideoCaptionSession`）、`caption_optimized.py`（境界の `<STREAM_END>`）、`cache.py`（`load_or_create_shared_caption`）、`memory.py`（記録の文の書式）。設定 `…/OneStreamer/configs/streamingbench.json` | recon の worktree の `f0a610b`（公開コードのまま） |
+| 元の OneStreamer の答え | 同じ場所の `local_runner.py`（`engine.answer` の呼び出し）、`engine.py`（`answer`）、`ovobench.py`（`build_question_text`・`POST_PROMPT`）、`prompts.py`（`MEMORY_QA_SYSTEM`・`MEMORY_DIRECT_QA_SYSTEM`・`MEMORY_PREAMBLE`） | 同上。予測は `recon2-full`・`recon3-full`・`recon4-full` を合わせた `merged-recon2-3-4-predictions.jsonl` |
+| x4 の判定 | `/mnt/HDD18TB/hayashi/2026_12_hayashi_streamingbench_counting/sbcount/judges/qwen_yesno.py`、`scripts/run_judge.py` | 判定の実行に記録された commit `628a0aa8d7ee6f353f06c965b4dc0f04f2fd068b` |
+| p2・p2-nomem | `/mnt/HDD18TB/hayashi/2026_11_hayashi_onestreamer_window/repro/framesel/answer.py`（`--mode x4 --x4-prompt p2 / p2-nomem`）、同じ worktree の `Eval/Proactive_Eval/OneStreamer/src/onestreamer/prompts.py`（`MOVIE_CANDIDATE_QA_SYSTEM`・`MOVIE_CANDIDATE_DESCRIPTION`・`MOVIE_CANDIDATE_QUESTION_PREFIX`）と `engine.py` | ブランチ `exp/frame-select`。p2 は `053b17b`、p2-nomem は `8f30cea` で回した（実行の記録より） |
+
+- `MEMORY_QA_SYSTEM` と `engine.answer` は、recon と window の worktree で同じ（window は p2 用の定数と、`recent_description` の引数を足しただけ。diff で確かめた）
+
+### 4.3 文章記録（OneStreamer-4B、質問を知らずに動画を流しながら書く）
+
+設定（`configs/streamingbench.json`。recon2 の実行の `manifest.json` にも同じ値が残っている）: 4 fps、1 秒ごとに 1 回の更新、履歴は `context_frames` 128 枚（= 32 回 = 32 秒）、`min_pixels` 3136・`max_pixels` 100352、出力の上限 128 トークン、貪欲、bf16。同じ動画の問は 1 本の記録を共有する（`share_timeline_by_video`）。
+
+**system**（`V50_TRAINING_CAPTION_SYSTEM`）
+
+```text
+You are a streaming visual captioner. Process each video update using only visible evidence.
+Use </Silence> alone when no visual unit is ready to report.
+Use </Observe> for completed visual details, with timestamps in seconds to one decimal place: [16.0 seconds] for a moment or [0.0 - 20.0 seconds] for an interval.
+Use </Summary> with [0.0 - 20.0 seconds] for a completed semantic segment, after all its details and before any details of the next segment.
+Emit one kind of action per turn. Multiple details in one action retain their individual prefixes and timestamps.
+At <STREAM_END>, finish pending active captions in separate turns without advancing video time.
+Only after an explicit user question about the complete video, use </Response> Overall Summary: followed by the overall account.
+Never predict unseen content.
+```
+
+**user**（履歴に残っている一番古い回だけ、指示の文の `<VIDEO_CONTEXT>` を映像に置き換える。ほかの回は映像だけ。各回の後ろにモデルの返事が assistant として続く）
+
+```text
+<VIDEO_CONTEXT>
+Continuously observe the video, use </Observe> for completed visual details, and use </Summary> to summarize each completed semantic segment.
+```
+
+`<VIDEO_CONTEXT>` に入る 1 回分の映像（1 秒・4 枚。OneStreamer-4B の `temporal_patch_size` が 2 なので、2 枚ずつ 1 つの塊になる）:
+
+```text
+<{2 枚の時刻の平均:.1f} seconds><|vision_start|><|video_pad|>…<|vision_end|><{2 枚の時刻の平均:.1f} seconds><|vision_start|><|video_pad|>…<|vision_end|><{開始:.1f}-{終了:.1f} seconds>
+```
+
+- 質問の時刻の境目で、最後の返事が `</Observe>`（種類 response）だったときだけ、user に `<STREAM_END>` を 1 回送る（`flush_summary`、`caption_optimized.py` の `finalize_caption_boundary`）
+- `OVERALL_SUMMARY_INSTRUCTION`（全体の要約を頼む文）は prompts.py にあり、記録のキャッシュの設定にも書かれるが、この経路のコード（`caption_optimized.py`・`caption_video.py`）では送っていない（コードを読んだ範囲）
+
+**答えるときに渡す記録の書式**（`memory.py`、`MEMORY_PREAMBLE`。上限 12,000 トークン）
+
+```text
+<LONG_TERM_VIDEO_MEMORY>
+This memory contains only observations generated before the question time.
+Times are relative to the beginning of the evaluated video clip.
+<SEMANTIC_SUMMARIES>
+[{…}s-{…}s] [{区間}] {要約の文}
+</SEMANTIC_SUMMARIES>
+<EVENT_CAPTIONS>
+[{…}s-{…}s] [{時刻か区間}] {観測の文}
+</EVENT_CAPTIONS>
+</LONG_TERM_VIDEO_MEMORY>
+```
+
+### 4.4 x4 の判定（Qwen3-VL-4B-Instruct、1 秒 1 枚、履歴なし）
+
+設定（判定の出力の `config`）: モデル `/mnt/HDD10TB-2/hayashi/data/models/Qwen3-VL-4B-Instruct`（143 の場所。revision `ebb281ec70b05090aa6165b016eac8ec08e71b17`）、`min_pixels` 3136・`max_pixels` 100352、出力の上限 4 トークン、貪欲、bf16、flash_attention_2、バッチ 1。
+
+**実際に送った文**（`judge/sample_73_real.json` の `config.chat_text`。33 本で同じ）
+
+```text
+<|im_start|>system
+You are a frame classifier. Your task is to look at a single frame from a lecture video and decide whether the frame is part of a movie clip inserted into the lecture. Answer with only yes or no.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>A movie scene is footage from a film: a photographed or animated shot in which actors or animated characters appear in the story world of the film, with cinematic framing and lighting. It is often shown in widescreen with black bars at the top and bottom.
+The lecture also inserts other material that is not a movie scene: pages of text (including a film script), notes, diagrams, title cards, photos of sets or of filmmaking, and recordings of people teaching or talking to the camera.
+
+Answer yes if the frame shows a movie scene.
+Answer no if the frame shows the man explaining in front of the whiteboard, or any other material that is not a movie scene.
+
+Is this frame part of an inserted movie clip? Answer yes or no.<|im_end|>
+<|im_start|>assistant
+```
+
+- 33 本の `config.chat_text` を比べ、1 種類だけだった（33 本で同じ文）
+
+### 4.5 元の OneStreamer の答え（記録＋直近 16 枚）
+
+設定: OneStreamer-4B、直近 16 枚（1 fps、質問の時刻から遡る、元の画素）、出力の上限 16 トークン、貪欲。
+
+**system**（選択肢のある問。StreamingBench はすべてこれ。`MEMORY_QA_SYSTEM`）
+
+```text
+You answer a multiple-choice question about a video after the observation period has ended.
+You may receive two evidence sources:
+1. A causal textual memory produced while the video was playing, without access to the current question. It may be incomplete or imperfect; use it to recover earlier events.
+2. Recent video frames from immediately before the question time, ordered from oldest to newest. Use them for the latest visual state.
+
+Use the recent frames as stronger evidence when they conflict with the textual memory. Base the answer only on the supplied memory and frames, select the single best option, and output only its option letter.
+```
+
+**user**（要素ごとに改行して書いた）
+
+```text
+{記録の文（4.3 の書式）}
+<RECENT_VISUAL_CONTEXT>
+The following frames are ordered from oldest to newest. They retain their decoded source pixels; only minimal border padding may be added to align them to the model patch grid.
+<{時刻:.3f}s>
+[画像]
+…（16 枚）
+</RECENT_VISUAL_CONTEXT>
+Question:
+{質問}
+Options:
+A. {…}
+B. {…}
+C. {…}
+D. {…}
+Answer with ONLY the single uppercase letter of the correct option.
+Best option:(
+```
+
+- OVO-Bench REC（選択肢なし）は system が `MEMORY_DIRECT_QA_SYSTEM`（1 文目が「a question」、最後の文が「Follow the response format requested by the question exactly and output only the requested answer.」）で、`Question:` 以降の代わりに問の原文（[実例の資料](2026-12-18-counting-qa-examples.md)の REC の原文）がそのまま入る
+
+### 4.6 p2（x4 の置き換え、記録あり）
+
+設定: OneStreamer-4B、映画の差し込みの 170 問だけ。フレームは x4 の no → yes の秒を 1 枚ずつ（0〜15 枚、元の画素）、出力の上限 16 トークン、貪欲、bf16、flash_attention_2。
+
+**system**（`MOVIE_CANDIDATE_QA_SYSTEM`）
+
+```text
+You answer a multiple-choice question about a video after the observation period has ended.
+You receive two evidence sources:
+1. A causal textual memory produced while the video was playing, without access to the current question. It may be incomplete or imperfect.
+2. Candidate frames kept while the video was playing, ordered from oldest to newest with timestamps. Each frame is one candidate insertion of a movie clip.
+
+The same movie may be inserted more than once. A frame counts as a separate insertion even if it shows the same movie as another frame.
+
+A movie scene is footage from a film: a photographed or animated shot in which actors or animated characters appear in the story world of the film, with cinematic framing and lighting. It is often shown in widescreen with black bars at the top and bottom.
+The lecture also inserts other material that is not a movie scene: pages of text (including a film script), notes, diagrams, title cards, photos of sets or of filmmaking, and recordings of people teaching or talking to the camera.
+
+Count the insertions from the candidate frames, not from the memory. Look at each frame on its own, without comparing it with the other frames. Count every frame, even if it shows the same movie as another frame. Leave out a frame only if you are sure it is one of the other materials listed above. If you are not sure, count it. Use the memory only to check details of a frame. Then choose the option closest to that count, and output only its option letter.
+```
+
+**user**
+
+```text
+{記録の文（元の OneStreamer の予測ファイルの memory_text をそのまま）}
+<RECENT_VISUAL_CONTEXT>
+The following frames are candidates for movie clips inserted into this person's explanation, from the beginning of the video to the question time, ordered from oldest to newest. Each frame was taken at a moment when the video switched from the lecture to something else, so the number of frames is the largest possible number of insertions. They retain their decoded source pixels; only minimal border padding may be added to align them to the model patch grid.
+<{時刻:.3f}s>
+[画像]
+…（保持した枚数。0 枚の問では何も入らない）
+</RECENT_VISUAL_CONTEXT>
+Count the candidate frames above as described in the system prompt, and choose the option closest to that count.
+Question:
+How many times in total have movie clips been inserted during this person's explanation so far?
+Options:
+A. {…}
+B. {…}
+C. {…}
+D. {…}
+Answer with ONLY the single uppercase letter of the correct option.
+Best option:(
+```
+
+### 4.7 p2-nomem（p2 から記録だけを外した確かめ）
+
+system・フレーム・足した 1 文・質問と選択肢は p2 と同じ。保持 1 枚以上の 114 問だけ。user の最初の要素（記録の文）だけが次に替わる（`engine.answer` に記録を渡さないと入る、公式の記録なしと同じ文）。
+
+```text
+<LONG_TERM_VIDEO_MEMORY>None for this ablation.</LONG_TERM_VIDEO_MEMORY>
+```
+
+### 4.8 実測の GPU メモリと時間
+
+| 段階 | 測った範囲 | GPU（マシン） | 時間 | GPU メモリの最大 |
+|---|---|---|---|---|
+| 文章記録 | 動画 1 本の記録を、最後の質問の時刻まで作る時間（記録のキャッシュの `runtime_seconds`）。映画の差し込みの 33 本 | 139 の RTX A6000（GPU 0〜3 で並べて回した。どの本がどの GPU かは未確認） | 1 本の中央値 498.9 秒・最大 1,143.7 秒、33 本の計 17,730.8 秒（動画 12,338 秒ぶん。動画 1 秒あたりの中央値 1.44 秒） | 未確認（記録していない） |
+| x4 の判定 | 動画 1 本ぶんの判定（動画を開いてから、最後の質問の時刻までの 1 秒 1 枚をすべて判定し終えるまで。`run_judge.py`）。33 本 | 143 の RTX A4000 | 1 本の中央値 162.8 秒・最大 335.9 秒、計 5,672.6 秒（12,338 枚。1 枚あたりの中央値 0.48 秒） | 確保（allocated）の最大 8,542 MiB（33 本とも同じ値。本ごとにリセット） |
+| 元の OneStreamer の答え | 1 問の `engine.answer` だけ（記録の文の組み立てと 16 枚の読み出しの後から、答えが出るまで。`local_runner.py`） | 139 の RTX A6000 | 映画 170 問: 中央値 10.35 秒・最大 11.39 秒。Real-Time 2,500 問: 中央値 10.51 秒・最大 14.41 秒 | 未確認（予測ファイルに残っていない）。入力トークンは映画 170 問で中央値 33,295・最大 35,718 |
+| p2 | 1 問の `engine.answer` だけ（フレームの読み出しの後から。`answer.py`）。170 問 | 139 の RTX A6000（GPU 0） | 中央値 1.11 秒・最大 7.33 秒、計 292.5 秒 | 確保の最大: 中央値 9,876 MiB・最大 15,141 MiB（問ごとにリセット）。予約（reserved）の最大 17,456 MiB。入力トークンは中央値 5,854・最大 27,282 |
+| p2-nomem | p2 と同じ。114 問 | 139 の RTX A6000（GPU 0） | 中央値 1.94 秒・最大 6.75 秒、計 263.0 秒 | 確保の最大: 中央値 10,616 MiB・最大 14,677 MiB。予約の最大 16,440 MiB。入力トークンは中央値 8,720・最大 25,139 |
+
+- 値は各出力ファイルの `runtime_seconds`・`peak_gpu_memory_mb`（`torch.cuda.max_memory_allocated`）・`peak_gpu_reserved_mb`（`max_memory_reserved`）を数えたもの。重みの読み込みの時間はどれにも入っていない
+- 予約の最大が多くの問で同じ値なのは、PyTorch が確保したキャッシュを問をまたいで持ち続けるためと見ている（AI の読み、未確認）
+- p2-nomem が p2 より遅く入力トークンが多いのは、保持 0 枚の 56 問（画像なしで速い）を含まないから。同じ 114 問どうしでは比べていない
+- 文章記録の時間は、元の OneStreamer の答えの時間とは別（答えの時間に記録を作る時間は入っていない）
+- 集計した元のファイル: 文章記録は `…/recon2-full|recon3-full|recon4-full/memory/streamingbench/memory/shared_timelines/OneStreamer-4B/stream-*.json`（予測ファイルの `caption_cache` が指すもの）、x4 は `…/2026-12-14_17-10-09_x4_all/judge/*.json`、ほかは 2.3 と[実例の資料](2026-12-18-counting-qa-examples.md)の 5 章の各実行
