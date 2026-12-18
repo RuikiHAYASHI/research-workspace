@@ -1,0 +1,119 @@
+# 2026-12-18 修正用の元データ（映画の差し込み 170 問・33 本）
+
+既存のログと動画から作った。新しい推論は回していない。パスはすべて **139**（`139-741GE-TNRT`）のもの。
+
+| ファイル | 中身 |
+|---|---|
+| [pairs.csv](pairs.csv) | 映画の差し込みの 170 問。1 問 1 行 |
+| [per_second.csv](per_second.csv) | 33 本の評価対象の秒。1 秒 1 行（12,338 行） |
+
+## 1. pairs.csv（170 問）
+
+| 列 | 中身 |
+|---|---|
+| `question_id` | 設問 ID（`streamingbench-realtime-NNNN`） |
+| `video_id` | 動画（`sample_N_real`） |
+| `question_time` | 質問の時刻（秒） |
+| `gt_count` | 正解の回数（正解の選択肢の数字。ベンチマークの正解で、林の注釈から数えた数ではない） |
+| `held_count` | x4 で保持した枚数（質問の時刻より前の no → yes の回数） |
+| `p2_answer` | p2 の答えの選択肢（A〜D） |
+| `p2_answer_count` | p2 の答えの選択肢の数字 |
+| `p2_hit` | p2 の正誤（1 = 正解） |
+
+- 集計元: `/mnt/HDD18TB/hayashi/2026_12_hayashi_streamingbench_counting/outputs/2026-12-14_17-10-09_x4_all/answers.jsonl`（`gt_number`・`count`）と `/mnt/HDD18TB/hayashi/2026_11_hayashi_onestreamer_window/Eval/outputs/OneStreamer-4B/streamingbench/2026-12-17_17-58-28-x4frames-p2/answer/x4/shard-0-of-1.jsonl`（`prediction`・`options`・`hit`）
+- 170 問すべてで、x4 の `count` と p2 の `frame_count`、保持した秒の列（`rising_seconds`）が一致することを確かめた
+- p2 の正答は 107/170 で、これまでの記録と一致する
+- 正解の回数ごとの問題数は[元データの資料](../../2026-12-18-counting-qa-sources.md)の 2.1 と一致する（0 回 56 問、1 回 8 問、2 回 9 問、…）
+
+## 2. per_second.csv（33 本・12,338 秒）
+
+| 列 | 中身 |
+|---|---|
+| `video_id` | 動画 |
+| `second` | 秒 k（整数） |
+| `gt_movie` | 林の注釈の区間の中なら 1（端点は下） |
+| `pred_movie` | x4 の判定が yes なら 1 |
+| `kept` | no → yes で保持した秒なら 1（最初の状態は no。1 つ前の秒が no で、この秒が yes） |
+
+### 2.1 対象範囲
+
+- 動画: 映画の差し込みの問がある 33 本（sample_71〜103。うち sample_71・100〜103 の 5 本は差し込みなし）
+- 秒: 各動画の **k = 0, 1, …, ceil(最後の質問の時刻) − 1**。x4 の判定が回った範囲そのもの（判定の出力の `seconds` をすべて使った。33 本とも欠けなし・yes/no 以外の出力なし）
+- 1 秒 1 枚のフレーム番号は floor(k × fps)、その時刻は 番号 / fps（判定の出力の `timestamp`）
+
+### 2.2 注釈の版
+
+- **12/15 版**（現行）: `/mnt/HDD18TB/hayashi/data/_annotations/streamingbench_movie_insertions/sample_N_real.json`
+- 12/14 版からの違いは 2 本だけ: sample_96 に区間 87〜119 を、sample_97 に 75〜79・101〜120・173〜176 を足した（`updated_at` 2026-12-15T16:20:42 と 16:22:15）。ほかの 31 本はファイルが同じ（`cmp`）
+- 12/14 版は `/mnt/HDD18TB/hayashi/data/_annotations/streamingbench_movie_insertions_2026-12-14_snapshot/` に残っている。照合の表 `…/2026-12-14_17-10-09_x4_all/analysis/all.md` は 12/14 版で数えたもの
+- 使った区間は、始まりが最後の質問の時刻より前のもの（33 本で 210 区間。注釈全体は 219 区間）
+
+### 2.3 端点（`gt_movie`）
+
+照合のスクリプト `/mnt/HDD18TB/hayashi/2026_12_hayashi_streamingbench_counting/scripts/evaluate_annot10.py` と同じ規則にした。
+
+- フレームの**時刻**が区間 [start, end]（両端を含む）に入れば 1
+- 33 本とも fps が整数でない（23.976 か 29.97）ので、k ≥ 1 の時刻は k より 0.03〜0.04 秒早い。注釈の端点は整数なので、**実質は start + 1 ≤ k ≤ end のとき 1**（k = start の秒は 0、k = end の秒は 1）。全 12,338 行でこの言い換えと一致することを確かめた
+- 端点が整数でない区間は 1 つ（sample_73 の 406.0〜471.61）。この区間は始まりが最後の質問の時刻（741 秒）より前なので使っている
+- **注意**: このため、差し込みの始まりの秒 k = start で保持した 103 回は `kept = 1`・`gt_movie = 0` になる。保持した 230 回のうち `gt_movie = 0` は 119 回で、内訳は k = start が 103、区間の前後 1 秒（start − 1 か end + 1）が 2、区間の前後 1 秒の外が 14
+
+### 2.4 TP / TN / FP / FN（1 秒ごと。`gt_movie` と `pred_movie`）
+
+| 注釈の版 | TP | TN | FP | FN | 計 |
+|---|---|---|---|---|---|
+| **12/15 版（per_second.csv）** | **3,005** | **8,960** | **295** | **78** | 12,338 |
+| 12/14 版（参考） | 2,971 | 8,984 | 329 | 54 | 12,338 |
+
+- 12/14 版の数は all.md の合計（正しく yes 2,971・正しく no 8,984・外して yes 13＋316・外して no 54）と一致する
+- 保持（`kept`）と `gt_movie` の組: (gt 1, 保持 1) 111、(gt 0, 保持 1) 119。保持の計 230 は、これまでの記録（no → yes 230 回）と一致する
+
+動画ごと（12/15 版）:
+
+| 動画 | 秒 | 使った区間 | 保持 | TP | TN | FP | FN |
+|---|---|---|---|---|---|---|---|
+| sample_100_real | 324 | 0 | 0 | 0 | 324 | 0 | 0 |
+| sample_101_real | 304 | 0 | 0 | 0 | 304 | 0 | 0 |
+| sample_102_real | 304 | 0 | 0 | 0 | 304 | 0 | 0 |
+| sample_103_real | 239 | 0 | 0 | 0 | 239 | 0 | 0 |
+| sample_71_real | 318 | 0 | 0 | 0 | 318 | 0 | 0 |
+| sample_72_real | 810 | 15 | 15 | 232 | 562 | 16 | 0 |
+| sample_73_real | 741 | 11 | 13 | 114 | 563 | 14 | 50 |
+| sample_74_real | 491 | 6 | 7 | 66 | 417 | 8 | 0 |
+| sample_75_real | 397 | 7 | 7 | 85 | 307 | 5 | 0 |
+| sample_76_real | 427 | 5 | 6 | 64 | 358 | 5 | 0 |
+| sample_77_real | 427 | 12 | 12 | 169 | 243 | 15 | 0 |
+| sample_78_real | 333 | 4 | 4 | 68 | 258 | 7 | 0 |
+| sample_79_real | 333 | 4 | 5 | 71 | 248 | 14 | 0 |
+| sample_80_real | 333 | 6 | 6 | 71 | 257 | 5 | 0 |
+| sample_81_real | 333 | 7 | 7 | 119 | 206 | 8 | 0 |
+| sample_82_real | 333 | 9 | 9 | 83 | 245 | 5 | 0 |
+| sample_83_real | 333 | 9 | 9 | 106 | 219 | 8 | 0 |
+| sample_84_real | 360 | 7 | 7 | 100 | 251 | 9 | 0 |
+| sample_85_real | 415 | 8 | 10 | 131 | 266 | 18 | 0 |
+| sample_86_real | 379 | 5 | 5 | 115 | 255 | 9 | 0 |
+| sample_87_real | 379 | 5 | 10 | 75 | 270 | 34 | 0 |
+| sample_88_real | 379 | 7 | 7 | 132 | 239 | 8 | 0 |
+| sample_89_real | 379 | 6 | 6 | 182 | 192 | 5 | 0 |
+| sample_90_real | 384 | 10 | 10 | 177 | 199 | 8 | 0 |
+| sample_91_real | 313 | 9 | 10 | 102 | 200 | 10 | 1 |
+| sample_92_real | 317 | 9 | 9 | 90 | 216 | 11 | 0 |
+| sample_93_real | 331 | 7 | 7 | 132 | 192 | 7 | 0 |
+| sample_94_real | 340 | 10 | 10 | 105 | 227 | 8 | 0 |
+| sample_95_real | 340 | 4 | 4 | 77 | 249 | 14 | 0 |
+| sample_96_real | 340 | 6 | 9 | 147 | 170 | 8 | 15 |
+| sample_97_real | 254 | 5 | 7 | 33 | 208 | 4 | 9 |
+| sample_98_real | 324 | 8 | 10 | 54 | 243 | 24 | 3 |
+| sample_99_real | 324 | 9 | 9 | 105 | 211 | 8 | 0 |
+
+- 12/14 版と違うのは sample_96（TP 130・TN 185・FP 25・FN 0、区間 5）と sample_97（16・217・21・0、区間 2）だけ
+
+### 2.5 集計元
+
+| 中身 | パス（139） |
+|---|---|
+| x4 の判定（1 秒ごとの yes/no） | `/mnt/HDD18TB/hayashi/2026_12_hayashi_streamingbench_counting/outputs/2026-12-14_17-10-09_x4_all/judge/sample_N_real.json`（`seconds[].label`・`timestamp`、`last_question_time`。判定は 143 で commit `628a0aa` により実行） |
+| 注釈（12/15 版） | `/mnt/HDD18TB/hayashi/data/_annotations/streamingbench_movie_insertions/sample_N_real.json` |
+| 注釈（12/14 版） | `/mnt/HDD18TB/hayashi/data/_annotations/streamingbench_movie_insertions_2026-12-14_snapshot/sample_N_real.json` |
+| 作ったスクリプトと出力 | `/mnt/HDD18TB/hayashi/2026_12_hayashi_streamingbench_counting/outputs/2026-12-18_revision_tables/make_tables.py`（`current/` が 12/15 版、`snapshot_1214/` が 12/14 版。`summary.json` に動画ごとの数。git の追跡外） |
+
+- 保持の規則は `sbcount/count.py` の `rising_seconds` と同じ（スクリプトの中で同じ処理を書き直した）
