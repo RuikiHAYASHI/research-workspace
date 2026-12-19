@@ -236,4 +236,5 @@ Workbenchは本人だけが必要時に利用するローカル開発用UIであ
 | 2026-12-18 | x4の置き換えで、記録を入れたままp2から1か所だけ変える5版を170問で回した。mem-note 105、mem-note-a4 108、interleave 98、mem-last 92、frame-index（各フレームに「Frame i of n」）146（Counting 82.90、Real-Time 88.44）。frame-indexの答えは機械的な答えと105/114問で一致（[記録](experiments/2026-12-18-onestreamer-x4-frames-memory-variants.md)）。 |
 | 2026-12-18 | MTGで12/19発表のスライドをレビュー。実験設定（fps・記録のしかた・StreamingBench・選択肢の形と2種類の評価方法）と用語の説明不足を指摘された。卒論は今の方向で進め、OVO-Bench・別のモデル・入力フレーム数のトレードオフを示す方向。12/23に今後の方向性を相談（[議事録](meetings/2026-12-18-mtg.md)）。 |
 | 2026-12-19 | p2-nomem（記録なし）を候補0枚の56問にも回し、0/56（p2は56/56）。170問は記録なし86・記録あり107、候補1枚以上は86・51（[記録](experiments/2026-12-19-onestreamer-x4-frames-nomem-zero.md)）。 |
+| 2026-12-19 | x4の判定（フレーム選択）を139のA6000 1枚で33本・12,338枚に回し、1枚0.31秒（A4000は0.46秒）、合計3,855秒。判定は元のA4000の実行と5枚で逆になり、機械的な答えは155→154（[記録](experiments/2026-12-19-x4-judge-timing-a6000.md)）。 |
 | 2026-12-19 | 11/11の画像なしの実験を170問で数え直し、記録だけ95/170・何もなし31/170（本来のOneStreamerは92/170）（[記録](experiments/2026-12-19-onestreamer-noframe-counting-170.md)）。 |
