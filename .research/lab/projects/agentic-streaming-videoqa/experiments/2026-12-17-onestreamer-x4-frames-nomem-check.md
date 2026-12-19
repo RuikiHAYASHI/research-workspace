@@ -55,3 +55,7 @@ p2（107/170）の失点の大部分は、答えが候補の枚数（ありう�
 - コード: `exp/frame-select` の `8f30cea`（push 済み）。`--x4-prompt p2-nomem`。出力の `memory_given` が 114 問とも false
 - 実行: 139 の RTX A6000（GPU 0）。1 問（realtime-0065、sample_83 の 58 秒）で記録が外れていること（テキストのトークン 524）を確かめてから、同じ run-id で残り 113 問を `GPUS=0 RUN_ID=2026-12-17_19-23-12-x4frames-p2-nomem VIDEOS=all X4_PROMPT=p2-nomem repro/framesel/run.sh x4`、終了コード 0
 - 出力: OneStreamer の worktree の `Eval/outputs/OneStreamer-4B/streamingbench/2026-12-17_19-23-12-x4frames-p2-nomem/`（`analysis/nomem_summary.md`・`nomem_summary.json` は `repro/framesel/score_x4_nomem.py --p2-run-id 2026-12-17_17-58-28-x4frames-p2` の出力。問ごとの表もここ）
+
+## 追記（2026-12-19）: 候補 0 枚の 56 問も回した
+
+上の「参考」に書いた候補 0 枚の 56 問を、林の依頼で同じ条件（記録なし・画像なし）で回した。0/56 で、0 と答えた問はなかった。170 問では 86/170（記録ありの p2 は 107/170）。上の 142/170 は別の条件を合わせた数で、記録なしの条件の点ではない。詳しくは [2026-12-19 の記録](2026-12-19-onestreamer-x4-frames-nomem-zero.md)。
